@@ -1,0 +1,3596 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Pistachio | برنامه‌ریزی هوشمند و مینیمال</title>
+
+  <!-- تنظیمات اپلیکیشن موبایلی (PWA) برای اجرا به‌صورت تمام‌صفحه و بدون نوار آدرس مرورگر -->
+  <meta name="application-name" content="Pistachio" />
+  <meta name="apple-mobile-web-app-title" content="Pistachio" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta id="metaThemeColor" name="theme-color" content="#F8F9F4" />
+
+  <!-- آیکون اختصاصی سبز پسته‌ای Pistachio (برداری و سبک) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2371954B'/%3E%3Cstop offset='100%25' stop-color='%235A7B39'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='32' fill='url(%23g)'/%3E%3Cg fill='none' stroke='%23FFFFFF' stroke-width='7.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M64 24C46 35 35 54 35 72c0 19 13 34 29 34s29-15 29-34c0-18-11-37-29-48z'/%3E%3Cpath d='M52 43c0 20 5 40 12 63'/%3E%3Cpath d='M76 43c0 20-5 40-12 63'/%3E%3C/g%3E%3C/svg%3E" />
+
+  <!-- فونت فارسی وزیرمتن و فونت انگلیسی Inter با فال‌بک سیستمی برای کارکرد روان -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            fa: ['Vazirmatn', 'Tahoma', 'system-ui', 'sans-serif'],
+            en: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            // پالت خنثی و گرم هماهنگ با تم سبز پسته‌ای مینیمال
+            warmbg: '#F8F9F4',
+            warmcard: '#FFFFFF',
+            warmborder: '#E6EAE0',
+            darkbg: '#121510',
+            darkcard: '#1A1E17',
+            darkborder: '#2A3025',
+            // جایگزینی طیف سبز با پالت آرام، شیک و ملایم سبز پسته‌ای
+            emerald: {
+              50: '#F4F7EE',
+              100: '#E5EDD9',
+              200: '#CCDDB4',
+              300: '#ADC78A',
+              400: '#8DAF65',
+              500: '#71954B',
+              600: '#5A7B39',
+              700: '#47612D',
+              800: '#374B24',
+              900: '#2A3A1C',
+              950: '#1A2411',
+            },
+            teal: {
+              400: '#9CB47A',
+              500: '#819A60',
+              600: '#647C47',
+              700: '#4D6235',
+            },
+            pistachio: {
+              50: '#F4F7EE',
+              100: '#E5EDD9',
+              200: '#CCDDB4',
+              400: '#8DAF65',
+              500: '#71954B',
+              600: '#5A7B39',
+              700: '#47612D',
+              800: '#374B24',
+            }
+          },
+          boxShadow: {
+            soft: '0 4px 20px -2px rgba(42, 58, 28, 0.05)',
+            float: '0 10px 28px -6px rgba(90, 123, 57, 0.35)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* استایل‌های پایه بسیار سبک برای اسکرول‌بار، انیمیشن و حس اپلیکیشن موبایل */
+    * { -webkit-tap-highlight-color: transparent; }
+    html, body { overscroll-behavior-y: none; }
+    button, nav, header { -webkit-user-select: none; user-select: none; }
+    .pt-safe { padding-top: max(0.75rem, env(safe-area-inset-top)); }
+    .pb-safe { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.22s ease-out forwards;
+    }
+
+    @keyframes pulseRing {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(113, 149, 75, 0.38); }
+      50% { box-shadow: 0 0 0 8px rgba(113, 149, 75, 0); }
+    }
+    .timer-pulse {
+      animation: pulseRing 2s infinite;
+    }
+  </style>
+</head>
+<body class="font-fa bg-warmbg dark:bg-darkbg text-slate-800 dark:text-slate-100 min-h-screen antialiased selection:bg-emerald-200 selection:text-emerald-900 transition-colors duration-200">
+
+  <!-- کانتینر اصلی ریسپانسیو (در موبایل تمام‌صفحه، در دسکتاپ کادر مینیمال و خوانا) -->
+  <div id="app" class="max-w-2xl mx-auto min-h-screen flex flex-col relative pb-28">
+
+    <!-- هدر بالا -->
+    <header class="sticky top-0 z-30 bg-warmbg/85 dark:bg-darkbg/85 backdrop-blur-md border-b border-warmborder dark:border-darkborder px-4 pb-3 pt-safe">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <!-- نشان مینیمال پسته با تم سبز پسته‌ای ملایم -->
+          <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-600 text-white flex items-center justify-center shadow-sm">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3.2C8.2 5.4 6 9.3 6 13.1c0 4 2.7 7.2 6 7.2s6-3.2 6-7.2c0-3.8-2.2-7.7-6-9.9z" />
+              <path d="M9.6 7.2c0 4.2 1 8.5 2.4 13.1" />
+              <path d="M14.4 7.2c0 4.2-1 8.5-2.4 13.1" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 id="brandTitle" class="font-en text-base font-bold tracking-tight leading-tight">Pistachio</h1>
+              <button id="headerUserBadge" onclick="openSettingsModal()" type="button" class="hidden items-center gap-1.5 max-w-[120px] sm:max-w-[170px] px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-100/80 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-200 border border-emerald-200/80 dark:border-emerald-800/60 hover:border-emerald-400 transition">
+              </button>
+            </div>
+            <p id="headerDateSub" class="text-xs text-slate-500 dark:text-slate-400 leading-tight mt-0.5"></p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <!-- دکمه تغییر زبان فارسی / انگلیسی -->
+          <button id="btnToggleLang" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-darkcard border border-warmborder dark:border-darkborder hover:border-emerald-400 transition shadow-xs" title="تغییر زبان / Switch Language">
+            EN
+          </button>
+          <!-- دکمه تغییر تم روشن / تاریک -->
+          <button id="btnToggleTheme" type="button" class="p-2 rounded-xl bg-white dark:bg-darkcard border border-warmborder dark:border-darkborder hover:border-emerald-400 transition" aria-label="Theme">
+            <span id="themeIcon">🌙</span>
+          </button>
+          <!-- دکمه تنظیمات و پشتیبان‌گیری -->
+          <button id="btnOpenSettings" type="button" class="p-2 rounded-xl bg-white dark:bg-darkcard border border-warmborder dark:border-darkborder hover:border-emerald-400 transition" aria-label="Settings">
+            <svg class="w-4 h-4 text-slate-600 dark:text-slate-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- بنر یادآور فعال (در صورت رسیدن زمان یادآور نمایش داده می‌شود) -->
+    <div id="reminderBannerContainer" class="px-4 pt-3 hidden"></div>
+
+    <!-- محتوای اصلی تب فعال -->
+    <main id="mainContent" class="flex-1 px-4 py-4 space-y-5"></main>
+
+    <!-- نوار شناور تایمر در حال اجرا -->
+    <div id="floatingTimerBar" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-xl z-40"></div>
+
+    <!-- دکمه شناور ثبت سریع (+) -->
+    <button id="fabQuickAdd" type="button" class="fixed bottom-20 end-5 sm:end-[calc(50%-19.5rem)] z-40 w-13 h-13 p-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white shadow-float transition flex items-center justify-center" aria-label="Quick Add">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+      </svg>
+    </button>
+
+    <!-- نوار ناوبری ۴ تب پایین صفحه -->
+    <nav class="fixed bottom-0 left-0 right-0 z-30 bg-white/90 dark:bg-darkcard/90 backdrop-blur-lg border-t border-warmborder dark:border-darkborder pb-safe">
+      <div class="max-w-2xl mx-auto grid grid-cols-4 px-2 py-2">
+        <button data-tab="today" class="nav-btn flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+          </svg>
+          <span class="text-[11px] font-medium" data-i18n="tabToday">امروز</span>
+        </button>
+
+        <button data-tab="goals" class="nav-btn flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v1.5M3 21v-6m0 0l2.77-.693a9 9 0 016.208.682l.108.054a9 9 0 006.086.71l3.114-.732a48.524 48.524 0 01-.005-10.499l-3.11.732a9 9 0 01-6.085-.711l-.108-.054a9 9 0 00-6.208-.682L3 4.5M3 15V4.5" />
+          </svg>
+          <span class="text-[11px] font-medium" data-i18n="tabGoals">اهداف</span>
+        </button>
+
+        <button data-tab="spaces" class="nav-btn flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+          </svg>
+          <span class="text-[11px] font-medium" data-i18n="tabSpaces">حوزه‌ها</span>
+        </button>
+
+        <button data-tab="stats" class="nav-btn flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+          </svg>
+          <span class="text-[11px] font-medium" data-i18n="tabStats">گزارش</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- صفحه خوش‌آمدگویی اولیه (فقط بار اول برای ثبت نام و شروع فضای شخصی نمایش داده می‌شود) -->
+    <div id="welcomeOverlay" class="hidden fixed inset-0 z-50 bg-warmbg dark:bg-darkbg flex items-center justify-center p-4 overflow-y-auto"></div>
+
+    <!-- کانتینر مودال‌ها -->
+    <div id="modalRoot" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-xs p-0 sm:p-4"></div>
+
+    <!-- کانتینر پیام‌های Toast -->
+    <div id="toastRoot" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-[calc(100%-2rem)] max-w-sm pointer-events-none"></div>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * ۱. موتور تبدیل دقیق تقویم شمسی (جلالی) و میلادی - بدون نیاز به کتابخانه خارجی
+     *************************************************************************/
+    const CalendarEngine = (() => {
+      const div = (a, b) => ~~(a / b);
+      const mod = (a, b) => a - ~~(a / b) * b;
+
+      function jalCal(jy) {
+        const breaks = [-61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181, 1210, 1635, 2060, 2097, 2192, 2262, 2324, 2394, 2456, 3178];
+        const bl = breaks.length;
+        const gy = jy + 621;
+        let leapJ = -14;
+        let jp = breaks[0];
+        let jm, jump, leap, leapG, march, n, i;
+
+        for (i = 1; i < bl; i += 1) {
+          jm = breaks[i];
+          jump = jm - jp;
+          if (jy < jm) break;
+          leapJ = leapJ + div(jump, 33) * 8 + div(mod(jump, 33), 4);
+          jp = jm;
+        }
+        n = jy - jp;
+        leapJ = leapJ + div(n, 33) * 8 + div(mod(n, 33) + 3, 4);
+        if (mod(jump, 33) === 4 && jump - n === 4) leapJ += 1;
+        leapG = div(gy, 4) - div((div(gy, 100) + 1) * 3, 4) - 150;
+        march = 20 + leapJ - leapG;
+        if (jump - n < 6) n = n - jump + div(jump + 4, 33) * 33;
+        leap = mod(mod(n + 1, 33) - 1, 4);
+        if (leap === -1) leap = 4;
+        return { leap, gy, march };
+      }
+
+      function g2d(gy, gm, gd) {
+        let d = div((gy + div(gm - 8, 6) + 100100) * 1461, 4)
+          + div(153 * mod(gm + 9, 12) + 2, 5) + gd - 34840408;
+        d = d - div(div(gy + 100100 + div(gm - 8, 6), 100) * 3, 4) + 752;
+        return d;
+      }
+
+      function d2g(jdn) {
+        let j = 4 * jdn + 139361631;
+        j = j + div(div(4 * jdn + 183187720, 146097) * 3, 4) * 4 - 3908;
+        const i = div(mod(j, 1461), 4) * 5 + 308;
+        const gd = div(mod(i, 153), 5) + 1;
+        const gm = mod(div(i, 153), 12) + 1;
+        const gy = div(j, 1461) - 100100 + div(8 - gm, 6);
+        return { gy, gm, gd };
+      }
+
+      function j2d(jy, jm, jd) {
+        const r = jalCal(jy);
+        return g2d(r.gy, 3, r.march) + (jm - 1) * 31 - div(jm, 7) * (jm - 7) + jd - 1;
+      }
+
+      function d2j(jdn) {
+        const gy = d2g(jdn).gy;
+        let jy = gy - 621;
+        const r = jalCal(jy);
+        const jdn1f = g2d(gy, 3, r.march);
+        let k = jdn - jdn1f;
+        let jm, jd;
+        if (k >= 0) {
+          if (k <= 185) {
+            jm = 1 + div(k, 31);
+            jd = mod(k, 31) + 1;
+            return { jy, jm, jd };
+          } else {
+            k -= 186;
+          }
+        } else {
+          jy -= 1;
+          k += 179;
+          if (r.leap === 1) k += 1;
+        }
+        jm = 7 + div(k, 30);
+        jd = mod(k, 30) + 1;
+        return { jy, jm, jd };
+      }
+
+      const toJalaali = (gy, gm, gd) => d2j(g2d(gy, gm, gd));
+      const toGregorian = (jy, jm, jd) => d2g(j2d(jy, jm, jd));
+      const isLeapJalaali = (jy) => jalCal(jy).leap === 0;
+      const jalaaliMonthLength = (jy, jm) => (jm <= 6 ? 31 : jm <= 11 ? 30 : isLeapJalaali(jy) ? 30 : 29);
+
+      const faMonths = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
+      const enMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const faWeekdays = ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه', 'شنبه'];
+      const enWeekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+      function toISO(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function parseISO(iso) {
+        const [y, m, d] = iso.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      }
+
+      function addDaysISO(iso, days) {
+        const dt = parseISO(iso);
+        dt.setDate(dt.getDate() + days);
+        return toISO(dt);
+      }
+
+      function diffDaysISO(isoA, isoB) {
+        const a = parseISO(isoA);
+        const b = parseISO(isoB);
+        return Math.round((b - a) / 86400000);
+      }
+
+      function formatDisplay(iso, lang, withWeekday = true) {
+        const dt = parseISO(iso);
+        const gy = dt.getFullYear();
+        const gm = dt.getMonth() + 1;
+        const gd = dt.getDate();
+        const wd = dt.getDay();
+
+        if (lang === 'fa') {
+          const j = toJalaali(gy, gm, gd);
+          const str = `${j.jd} ${faMonths[j.jm - 1]} ${j.jy}`;
+          return toFaDigits(withWeekday ? `${faWeekdays[wd]}، ${str}` : str);
+        } else {
+          const str = `${enMonths[gm - 1]} ${gd}, ${gy}`;
+          return withWeekday ? `${enWeekdays[wd]}, ${str}` : str;
+        }
+      }
+
+      function formatShort(iso, lang) {
+        const dt = parseISO(iso);
+        if (lang === 'fa') {
+          const j = toJalaali(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
+          return toFaDigits(`${j.jd} ${faMonths[j.jm - 1]}`);
+        } else {
+          return `${enMonths[dt.getMonth()]} ${dt.getDate()}`;
+        }
+      }
+
+      function getEndOfCurrentJalaliYearISO() {
+        const now = new Date();
+        const jNow = toJalaali(now.getFullYear(), now.getMonth() + 1, now.getDate());
+        const lastDay = jalaaliMonthLength(jNow.jy, 12);
+        const gEnd = toGregorian(jNow.jy, 12, lastDay);
+        const endISO = `${gEnd.gy}-${String(gEnd.gm).padStart(2, '0')}-${String(gEnd.gd).padStart(2, '0')}`;
+        // اگر کمتر از ۱۰ روز به پایان سال مانده، هدف پیش‌فرض را ۹۰ روز بعد بگذار
+        if (diffDaysISO(toISO(now), endISO) < 10) {
+          return addDaysISO(toISO(now), 90);
+        }
+        return endISO;
+      }
+
+      return {
+        toJalaali, toGregorian, isLeapJalaali, jalaaliMonthLength,
+        faMonths, enMonths, faWeekdays, enWeekdays,
+        toISO, parseISO, addDaysISO, diffDaysISO, formatDisplay, formatShort,
+        getEndOfCurrentJalaliYearISO
+      };
+    })();
+
+    /*************************************************************************
+     * ۲. دیکشنری کامل دوزبانه (فارسی / انگلیسی) و توابع کمکی
+     *************************************************************************/
+    const I18N = {
+      fa: {
+        brand: 'Pistachio',
+        tabToday: 'امروز',
+        tabGoals: 'اهداف',
+        tabSpaces: 'حوزه‌ها',
+        tabStats: 'گزارش',
+        todayLabel: 'امروز',
+        daysLeft: 'روز باقی‌مانده',
+        daysPassed: 'روز سپری‌شده',
+        sprintEnded: 'به تاریخ هدف رسیدید!',
+        timeElapsed: 'زمان سپری‌شده',
+        goalsProgress: 'پیشرفت واقعی اهداف',
+        flexibleModeHint: 'حالت منعطف فعال است (فقط زمان و فعالیت‌های روزانه)',
+        enableGoalsLink: 'تنظیم هدف دقیق ←',
+        allSpaces: 'همه حوزه‌ها',
+        todayTasks: 'برنامه و روتین‌های امروز',
+        optionalBadge: 'اختیاری',
+        addTask: 'برنامه جدید',
+        noTasksYet: 'برنامه از پیش تعیین‌شده‌ای نیست. اگر دوست دارید، با دکمه + روتین یا یادآور اضافه کنید.',
+        dailyWinsTitle: 'ثبت فعالیت‌های امروز',
+        dailyWinsSub: 'هر کاری که امروز انجام دادی را سریع و آزادانه ثبت کن؛ بدون نیاز به برنامه‌ریزی قبلی',
+        winPlaceholder: 'توضیح کوتاه (اختیاری؛ مثلاً فصل ۳، تمرین پا، مرتب کردن اتاق...)',
+        topicPlaceholderStudy: 'نام کتاب یا درس (اختیاری، برای آمار تفکیکی)',
+        topicPlaceholderEnglish: 'منبع یا موضوع (مثلاً پادکست، آیلتس، گرامر...)',
+        topicPlaceholderGeneral: 'موضوع یا جزئیات (اختیاری)',
+        subtagHint: 'زیربخش (اختیاری):',
+        addWinBtn: 'ثبت فعالیت',
+        minutesOpt: 'دقیقه',
+        restDayBtn: 'امروز روز استراحت من است',
+        restDayActive: 'روز استراحت ثبت شد — استراحت بخشی از مسیر است 🌿',
+        completedCount: 'روتین‌ها',
+        focusedTime: 'زمان ثبت‌شده',
+        minutesShort: 'دقیقه',
+        reminderLabel: 'یادآور',
+        snooze30: '۳۰ دقیقه بعد',
+        markDone: 'انجام شد ✓',
+        dismiss: 'باشه',
+        sprintCardTitle: 'تنظیمات شمارش معکوس و بازه هدف',
+        sprintNameLabel: 'عنوان بازه یا هدف زمانی',
+        startDateLabel: 'تاریخ شروع',
+        targetDateLabel: 'تاریخ هدف (مقصد)',
+        dualBarToggleTitle: 'نمایش دو نوار پیشرفت (هدف‌گذاری دقیق)',
+        dualBarToggleDesc: 'اگر فعال باشد، پیشرفت اهداف زیر در کنار نوار زمان سپری‌شده مقایسه می‌شود.',
+        saveSprintBtn: 'ذخیره تنظیمات اسپرینت',
+        sprintGoalsTitle: 'اهداف این بازه (اختیاری)',
+        addGoalBtn: 'هدف جدید',
+        noGoalsYet: 'هنوز هدفی تعریف نکرده‌اید. اگر دوست دارید حالت دو نواره را فعال کنید، اولین هدف را بسازید.',
+        spacesTitle: 'حوزه‌ها و دسته‌بندی‌ها',
+        addSpaceBtn: 'حوزه جدید',
+        journeyTitle: 'دفترچه مسیر (کجای کارم؟)',
+        journeySub: 'یادداشت‌های کوتاه پیشرفت برای کارها، کتاب‌ها و پروژه‌ها',
+        addNoteBtn: 'یادداشت جدید',
+        noNotesYet: 'هنوز یادداشتی ثبت نشده. بعد از مطالعه یا کار، بنویسید تا کجا پیش رفتید.',
+        heatmapTitle: 'نقشه حرارتی ۱۲ هفته اخیر',
+        heatmapSub: 'هر خانه یک روز است؛ روی هر روز بزنید تا خلاصه عملکرد آن روز را ببینید.',
+        heatmapAll: 'همه',
+        heatmapDone: 'انجام شد',
+        heatmapNotDone: 'انجام نشده',
+        heatmapDaysIn12w: 'روز در ۱۲ هفته',
+        heatmapStudyDays: 'روز مطالعه',
+        heatmapEnglishDays: 'روز تمرین زبان',
+        heatmapSportDays: 'روز ورزش',
+        heatmapActiveDays: 'روز فعال',
+        heatmapTotalTime: 'مجموع زمان',
+        heatmapAvgWeek: 'میانگین هفتگی',
+        heatmapPerWeek: 'روز در هفته',
+        heatmapNoCategoryActivity: 'در این روز فعالیتی در این بخش ثبت نشده است.',
+        hourShort: 'ساعت',
+        less: 'کمتر',
+        more: 'بیشتر',
+        restLegend: 'استراحت',
+        selectedDaySummary: 'خلاصه روز انتخاب‌شده',
+        noActivityDay: 'در این روز فعالیتی ثبت نشده است.',
+        donutTitle: 'آینه زمان و توزیع فعالیت',
+        topicStatsTitle: 'آمار تفکیکی کتاب‌ها، دروس و زیربخش‌ها',
+        topicStatsSub: 'میزان زمان و دفعات ثبت‌شده برای هر کتاب، درس یا مهارت',
+        topicStatsEmpty: 'هنوز کتاب، درس یا زیربخشی در این بازه ثبت نشده است.',
+        sessionsLabel: 'نوبت',
+        rangeToday: 'امروز',
+        range7: '۷ روز اخیر',
+        range30: '۳۰ روز اخیر',
+        modeMinutes: 'بر اساس زمان',
+        modeCount: 'بر اساس تعداد',
+        weeklyReviewTitle: 'بازبینی هفته اخیر',
+        activeDays: 'روزهای فعال',
+        totalWins: 'فعالیت‌های ثبت‌شده',
+        copyReviewBtn: 'کپی خلاصه هفته',
+        demoBannerText: 'داده‌های نمونه برای نمایش نقشه حرارتی و نمودارها بارگذاری شده است.',
+        startFreshBtn: 'شروع با صفحه خالی',
+        settingsTitle: 'تنظیمات و پشتیبان‌گیری',
+        templatesTitle: 'بازنشانی دسته‌بندی‌های پیش‌فرض',
+        tplResetDefaults: '🌿 بازگردانی دسته‌بندی‌های استاندارد Pistachio',
+        notifTitle: 'اعلان یادآورها (Notification)',
+        enableNotifBtn: 'فعال‌سازی اعلان مرورگر',
+        testNotifBtn: 'تست یادآور',
+        backupTitle: 'پشتیبان‌گیری و انتقال داده (آفلاین)',
+        exportBtn: 'دانلود فایل پشتیبان (JSON)',
+        importBtn: 'بازیابی فایل پشتیبان',
+        dangerTitle: 'بازنشانی داده‌ها',
+        clearAllBtn: 'پاک کردن همه داده‌ها و شروع تمیز',
+        modalNewTask: 'افزودن کار جدید',
+        modalEditTask: 'ویرایش کار',
+        taskTitleLabel: 'عنوان کار',
+        taskSpaceLabel: 'حوزه زندگی',
+        taskTypeLabel: 'نوع ردیابی',
+        typeCheck: 'تیک ساده (انجام شد)',
+        typeNumeric: 'مقداری / عددی',
+        typeTimer: 'زمان‌محور (تایمر)',
+        targetLabel: 'مقدار هدف',
+        unitLabel: 'واحد (مثلاً صفحه، لیوان، دقیقه)',
+        repeatLabel: 'تکرار',
+        repOnce: 'فقط برای این روز',
+        repDaily: 'هر روز',
+        repEven: 'روزهای زوج (ش، د، چ)',
+        repOdd: 'روزهای فرد (ی، س، پ)',
+        reminderTimeLabel: 'ساعت یادآور (اختیاری)',
+        saveBtn: 'ذخیره',
+        cancelBtn: 'انصراف',
+        deleteBtn: 'حذف',
+        timerStopwatch: 'کرنومتر',
+        timerPomodoro: 'پومودورو ۲۵د',
+        timerSaveClose: 'ثبت زمان و بستن',
+        freeTimerBtn: 'تایمر آزاد',
+        savedToast: 'با موفقیت ذخیره شد',
+        copiedToast: 'خلاصه هفته کپی شد',
+        notifGranted: 'اعلان مرورگر فعال است',
+        notifDenied: 'مرورگر اجازه اعلان نداد (یادآور داخل اپ فعال است)',
+        notifUnsupported: 'مرورگر شما از اعلان سیستمی پشتیبانی نمی‌کند (یادآور داخل اپ کار می‌کند)',
+        confirmClearTitle: 'شروع با صفحه خالی؟',
+        confirmClearMsg: 'تمام داده‌های نمونه و ثبت‌شده پاک می‌شوند و حوزه‌های پایه باقی می‌مانند. آیا مطمئن هستید؟',
+        confirmYes: 'بله، پاک کن',
+        weekDaysShort: ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'],
+        welcomeTitle: 'به فضای شخصی خودت خوش آمدی',
+        welcomeSub: 'تمام فعالیت‌ها، یادداشت‌ها و آمار پیشرفتت فقط روی همین دستگاه و مخصوص خودت ذخیره می‌شود.',
+        welcomeNameLabel: 'نام شما',
+        welcomeNamePlaceholder: 'مثلاً: سارا، مریم، علی...',
+        welcomeNote: 'دسته‌بندی‌های پایه (مطالعه، زبان، روزمره، ورزش و تغذیه) آماده‌اند و هر زمان قابل ویرایش یا حذف هستند.',
+        welcomeStartBtn: 'ورود به Pistachio',
+        profileSectionTitle: 'پروفایل شخصی',
+        userNameLabel: 'نام نمایشی در صفحه اصلی',
+        saveNameBtn: 'ذخیره نام',
+        installAppTitle: 'نصب به عنوان اپلیکیشن روی گوشی',
+        installAppBtn: 'نصب Pistachio روی صفحه اصلی',
+        installAppInstalled: 'اپلیکیشن در حالت تمام‌صفحه نصب شده است ✓',
+        installAppIosHint: 'در آیفون (Safari): دکمه Share پایین صفحه را بزنید و Add to Home Screen را انتخاب کنید.',
+        installAppAndroidHint: 'در اندروید (Chrome): از منوی سه نقطه (⋮) بالا، گزینه Add to Home screen / Install app را بزنید.',
+      },
+      en: {
+        brand: 'Pistachio',
+        tabToday: 'Today',
+        tabGoals: 'Goals',
+        tabSpaces: 'Spaces',
+        tabStats: 'Stats',
+        todayLabel: 'Today',
+        daysLeft: 'days left',
+        daysPassed: 'days passed',
+        sprintEnded: 'Target date reached!',
+        timeElapsed: 'Time Elapsed',
+        goalsProgress: 'Goals Progress',
+        flexibleModeHint: 'Flexible mode active (time & daily activities only)',
+        enableGoalsLink: 'Set specific goals →',
+        allSpaces: 'All Spaces',
+        todayTasks: 'Daily Plan & Routines',
+        optionalBadge: 'Optional',
+        addTask: 'New Routine',
+        noTasksYet: 'No planned routines yet. Tap + anytime to add a routine or reminder.',
+        dailyWinsTitle: "Today's Activity Log",
+        dailyWinsSub: 'Freely log whatever you did today — no pre-planning required',
+        winPlaceholder: 'Short note (optional; e.g. Chapter 3, leg day, tidy up...)',
+        topicPlaceholderStudy: 'Book or Course name (optional, tracked in Stats)',
+        topicPlaceholderEnglish: 'Source or topic (e.g. Podcast, IELTS, Grammar...)',
+        topicPlaceholderGeneral: 'Topic or detail (optional)',
+        subtagHint: 'Sub-category (optional):',
+        addWinBtn: 'Log Activity',
+        minutesOpt: 'Min',
+        restDayBtn: 'Mark today as a Rest Day',
+        restDayActive: 'Rest Day logged — recovery is part of consistency 🌿',
+        completedCount: 'Routines',
+        focusedTime: 'Logged Time',
+        minutesShort: 'min',
+        reminderLabel: 'Reminder',
+        snooze30: 'Snooze 30m',
+        markDone: 'Done ✓',
+        dismiss: 'OK',
+        sprintCardTitle: 'Countdown & Sprint Settings',
+        sprintNameLabel: 'Sprint / Target Title',
+        startDateLabel: 'Start Date',
+        targetDateLabel: 'Target Date',
+        dualBarToggleTitle: 'Dual Progress Bars (Goal-Driven Mode)',
+        dualBarToggleDesc: 'When enabled, your sprint goals progress is displayed alongside elapsed time.',
+        saveSprintBtn: 'Save Sprint Settings',
+        sprintGoalsTitle: 'Sprint Goals (Optional)',
+        addGoalBtn: 'New Goal',
+        noGoalsYet: 'No goals added yet. Add a goal to track progress with the dual-bar view.',
+        spacesTitle: 'Categories & Spaces',
+        addSpaceBtn: 'New Space',
+        journeyTitle: 'Journey Log (Where am I?)',
+        journeySub: 'Quick progress notes for books, skills, and projects',
+        addNoteBtn: 'New Note',
+        noNotesYet: 'No notes yet. Jot down where you left off after each study or work session.',
+        heatmapTitle: '12-Week Activity Heatmap',
+        heatmapSub: 'Each square is a day. Tap any day to inspect your log.',
+        heatmapAll: 'All',
+        heatmapDone: 'Done',
+        heatmapNotDone: 'Missed',
+        heatmapDaysIn12w: 'days in 12w',
+        heatmapStudyDays: 'study days',
+        heatmapEnglishDays: 'English days',
+        heatmapSportDays: 'workout days',
+        heatmapActiveDays: 'active days',
+        heatmapTotalTime: 'Total time',
+        heatmapAvgWeek: 'Weekly avg',
+        heatmapPerWeek: 'days/wk',
+        heatmapNoCategoryActivity: 'No activity logged in this category on this day.',
+        hourShort: 'h',
+        less: 'Less',
+        more: 'More',
+        restLegend: 'Rest',
+        selectedDaySummary: 'Selected Day Summary',
+        noActivityDay: 'No activity recorded on this day.',
+        donutTitle: 'Time & Activity Distribution',
+        topicStatsTitle: 'Books, Courses & Sub-skills Breakdown',
+        topicStatsSub: 'Total time and sessions logged per book, course, or sub-category',
+        topicStatsEmpty: 'No books, courses, or sub-categories logged in this range yet.',
+        sessionsLabel: 'sessions',
+        rangeToday: 'Today',
+        range7: 'Last 7d',
+        range30: 'Last 30d',
+        modeMinutes: 'By Time',
+        modeCount: 'By Count',
+        weeklyReviewTitle: 'Last 7 Days Review',
+        activeDays: 'Active Days',
+        totalWins: 'Activities Logged',
+        copyReviewBtn: 'Copy Weekly Summary',
+        demoBannerText: 'Sample data is loaded so you can explore the heatmap and charts.',
+        startFreshBtn: 'Start Clean',
+        settingsTitle: 'Settings & Backup',
+        templatesTitle: 'Default Categories',
+        tplResetDefaults: '🌿 Restore Pistachio Default Categories',
+        notifTitle: 'Reminder Notifications',
+        enableNotifBtn: 'Enable Browser Notifications',
+        testNotifBtn: 'Test Reminder',
+        backupTitle: 'Offline Backup & Transfer',
+        exportBtn: 'Export Backup (JSON)',
+        importBtn: 'Import Backup',
+        dangerTitle: 'Reset Data',
+        clearAllBtn: 'Clear All Data & Start Fresh',
+        modalNewTask: 'Add New Task',
+        modalEditTask: 'Edit Task',
+        taskTitleLabel: 'Task Title',
+        taskSpaceLabel: 'Life Space',
+        taskTypeLabel: 'Tracking Type',
+        typeCheck: 'Simple Checkbox',
+        typeNumeric: 'Quantity / Target',
+        typeTimer: 'Time-Based (Timer)',
+        targetLabel: 'Target Value',
+        unitLabel: 'Unit (e.g. pages, glasses, min)',
+        repeatLabel: 'Repeat',
+        repOnce: 'This day only',
+        repDaily: 'Every day',
+        repEven: 'Sat / Mon / Wed',
+        repOdd: 'Sun / Tue / Thu',
+        reminderTimeLabel: 'Reminder Time (Optional)',
+        saveBtn: 'Save',
+        cancelBtn: 'Cancel',
+        deleteBtn: 'Delete',
+        timerStopwatch: 'Stopwatch',
+        timerPomodoro: 'Pomodoro 25m',
+        timerSaveClose: 'Save & Close',
+        freeTimerBtn: 'Focus Timer',
+        savedToast: 'Saved successfully',
+        copiedToast: 'Weekly summary copied',
+        notifGranted: 'Browser notifications enabled',
+        notifDenied: 'Browser blocked notifications (in-app reminders still work)',
+        notifUnsupported: 'System notifications unsupported (in-app reminders work)',
+        confirmClearTitle: 'Start with a clean slate?',
+        confirmClearMsg: 'All demo & logged entries will be cleared while keeping your basic spaces. Continue?',
+        confirmYes: 'Yes, Clear',
+        weekDaysShort: ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
+        welcomeTitle: 'Welcome to your personal space',
+        welcomeSub: 'Your activities, notes, and stats are stored privately on your own device only.',
+        welcomeNameLabel: 'Your Name',
+        welcomeNamePlaceholder: 'e.g. Sara, Alex...',
+        welcomeNote: 'Clean default spaces (Study, English, Daily Life, Fitness, Nutrition) are ready and fully editable anytime.',
+        welcomeStartBtn: 'Enter Pistachio',
+        profileSectionTitle: 'Personal Profile',
+        userNameLabel: 'Display Name',
+        saveNameBtn: 'Save Name',
+        installAppTitle: 'Install as Mobile App',
+        installAppBtn: 'Install Pistachio on Home Screen',
+        installAppInstalled: 'Running in standalone app mode ✓',
+        installAppIosHint: 'On iPhone (Safari): tap Share at the bottom, then choose Add to Home Screen.',
+        installAppAndroidHint: 'On Android (Chrome): open the menu (⋮) and tap Install app / Add to Home screen.',
+      }
+    };
+
+    const STORAGE_KEY = 'pistachio_planner_v1_state';
+    const LEGACY_STORAGE_KEY = 'masir_planner_v1_state';
+
+    function toFaDigits(str) {
+      const fa = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+      return String(str).replace(/\d/g, d => fa[d]);
+    }
+
+    function fmtNum(val) {
+      return state.lang === 'fa' ? toFaDigits(val) : String(val);
+    }
+
+    function t(key) {
+      return (I18N[state.lang] && I18N[state.lang][key]) || key;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function uid(prefix = 'id') {
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+    }
+
+    /*************************************************************************
+     * ۳. دسته‌بندی‌های پیش‌فرض حرفه‌ای و تولید داده‌های اولیه
+     *************************************************************************/
+    const DEFAULT_SPACES = [
+      {
+        id: 'sp_study',
+        name: 'مطالعه',
+        nameEn: 'Study',
+        color: '#6E8FB5',
+        icon: '📚',
+        supportsTopic: true,
+        topicKind: 'study',
+        subtags: [
+          { id: 'specialized', fa: 'مطالعه تخصصی', en: 'Specialized' },
+          { id: 'general', fa: 'مطالعه عمومی', en: 'General Reading' },
+          { id: 'course', fa: 'درس و جزوه', en: 'Coursework' },
+          { id: 'research', fa: 'پژوهش و مقاله', en: 'Research' }
+        ]
+      },
+      {
+        id: 'sp_english',
+        name: 'زبان انگلیسی',
+        nameEn: 'English',
+        color: '#8C80B8',
+        icon: '🎧',
+        supportsTopic: true,
+        topicKind: 'english',
+        subtags: [
+          { id: 'listening', fa: 'Listening', en: 'Listening' },
+          { id: 'reading', fa: 'Reading', en: 'Reading' },
+          { id: 'writing', fa: 'Writing', en: 'Writing' },
+          { id: 'speaking', fa: 'Speaking', en: 'Speaking' }
+        ]
+      },
+      {
+        id: 'sp_daily',
+        name: 'روزمره',
+        nameEn: 'Daily Life',
+        color: '#D48A73',
+        icon: '🏡',
+        supportsTopic: false,
+        subtags: [
+          { id: 'personal', fa: 'کارهای شخصی', en: 'Personal' },
+          { id: 'home', fa: 'امور منزل', en: 'Home' },
+          { id: 'cooking', fa: 'آشپزی', en: 'Cooking' }
+        ]
+      },
+      {
+        id: 'sp_sport',
+        name: 'ورزش',
+        nameEn: 'Fitness',
+        color: '#71954B',
+        icon: '🌿',
+        supportsTopic: false,
+        subtags: [
+          { id: 'gym', fa: 'باشگاه', en: 'Gym' },
+          { id: 'home_fit', fa: 'ورزش در خانه', en: 'Home Workout' },
+          { id: 'walk', fa: 'پیاده‌روی', en: 'Walking' },
+          { id: 'stretch', fa: 'نرمش و کششی', en: 'Stretching' }
+        ]
+      },
+      {
+        id: 'sp_nutrition',
+        name: 'تغذیه',
+        nameEn: 'Nutrition',
+        color: '#D8A85A',
+        icon: '🥗',
+        supportsTopic: false,
+        subtags: [
+          { id: 'water', fa: 'آب روزانه', en: 'Daily Water' },
+          { id: 'healthy_meal', fa: 'وعده سالم', en: 'Healthy Meal' },
+          { id: 'clean_eat', fa: 'بدون قند و فست‌فود', en: 'Clean Eating' }
+        ]
+      }
+    ];
+
+    const DEFAULT_TASKS = [
+      { id: 't_water', title: 'نوشیدن آب روزانه', spaceId: 'sp_nutrition', subtag: 'آب روزانه', type: 'numeric', target: 8, unit: 'لیوان', repeat: 'daily', reminderTime: '14:00' },
+      { id: 't_study', title: 'مطالعه روزانه', spaceId: 'sp_study', subtag: 'مطالعه عمومی', type: 'timer', target: 30, unit: 'دقیقه', repeat: 'daily', reminderTime: '20:30' }
+    ];
+
+    function createInitialState(withDemoHistory = true) {
+      const todayISO = CalendarEngine.toISO(new Date());
+      const targetISO = CalendarEngine.getEndOfCurrentJalaliYearISO();
+      const startISO = CalendarEngine.addDaysISO(todayISO, -21);
+
+      const spaces = JSON.parse(JSON.stringify(DEFAULT_SPACES));
+      const tasks = DEFAULT_TASKS.map(tk => ({ ...tk, date: todayISO, archived: false, createdAt: startISO }));
+
+      const dailyLogs = {};
+      if (withDemoHistory) {
+        // تاریخچه نمونه برای نمایش زیبای نقشه حرارتی و گزارش تفکیکی کتاب و مهارت‌ها
+        const sampleActivities = [
+          { text: 'مطالعه فصل ۴ و یادداشت‌برداری', spaceId: 'sp_study', subtag: 'مطالعه عمومی', topic: 'کتاب عادت‌های اتمی', minutes: 40 },
+          { text: 'مرور مفاهیم و تمرین عملی', spaceId: 'sp_study', subtag: 'مطالعه تخصصی', topic: 'تحلیل داده', minutes: 55 },
+          { text: 'گوش دادن به پادکست و نکته‌برداری', spaceId: 'sp_english', subtag: 'Listening', topic: '6 Minute English', minutes: 25 },
+          { text: 'خواندن مقاله کوتاه انگلیسی', spaceId: 'sp_english', subtag: 'Reading', topic: 'The Guardian', minutes: 30 },
+          { text: 'پیاده‌روی عصرانه', spaceId: 'sp_sport', subtag: 'پیاده‌روی', topic: '', minutes: 35 },
+          { text: 'آماده‌سازی ناهار سالم و مرتب‌سازی آشپزخانه', spaceId: 'sp_daily', subtag: 'آشپزی', topic: '', minutes: 45 },
+        ];
+
+        for (let i = 35; i >= 1; i--) {
+          const iso = CalendarEngine.addDaysISO(todayISO, -i);
+          const seed = (i * 17 + 7) % 10;
+          if (seed === 0) {
+            dailyLogs[iso] = { taskProgress: {}, wins: [], restDay: true, firedReminders: {} };
+          } else if (seed > 1) {
+            const tp = {};
+            if (seed >= 3) tp['t_water'] = { done: seed >= 5, value: seed >= 5 ? 8 : 5, minutes: 0 };
+            if (seed >= 4) tp['t_study'] = { done: true, value: 0, minutes: 30 };
+            const act = sampleActivities[i % sampleActivities.length];
+            dailyLogs[iso] = {
+              taskProgress: tp,
+              wins: [{ id: uid('w'), text: act.text, spaceId: act.spaceId, subtag: act.subtag, topic: act.topic, time: '19:30', minutes: act.minutes }],
+              restDay: false,
+              firedReminders: {}
+            };
+          }
+        }
+        dailyLogs[todayISO] = {
+          taskProgress: {
+            't_water': { done: false, value: 3, minutes: 0 }
+          },
+          wins: [],
+          restDay: false,
+          firedReminders: {}
+        };
+      }
+
+      return {
+        lang: 'fa',
+        theme: 'light',
+        userName: '',
+        onboardingDone: false,
+        activeTab: 'today',
+        selectedDate: todayISO,
+        selectedSpaceFilter: 'all',
+        selectedStatsRange: 7,
+        selectedStatsMode: 'minutes', // 'minutes' | 'count'
+        selectedHeatmapDate: todayISO,
+        demoDataBanner: withDemoHistory,
+        sprint: {
+          titleFa: 'اسپرینت تا پایان سال',
+          titleEn: 'End of Year Sprint',
+          startDate: startISO,
+          targetDate: targetISO,
+          goalModeEnabled: false // پیش‌فرض منعطف طبق نظر کاربر
+        },
+        spaces,
+        tasks,
+        dailyLogs,
+        goals: [
+          { id: 'g1', title: 'مطالعه ۳ کتاب غیرتخصصی', spaceId: 'sp_study', current: 1, target: 3, unit: 'کتاب' },
+          { id: 'g2', title: '۳۰ ساعت تمرین زبان انگلیسی', spaceId: 'sp_english', current: 9, target: 30, unit: 'ساعت' }
+        ],
+        journeyNotes: withDemoHistory ? [
+          { id: 'jn1', spaceId: 'sp_study', title: 'کتاب عادت‌های اتمی', text: 'تا صفحه ۱۱۲ مطالعه شد؛ خلاصه فصل ۴ یادداشت شد.', date: CalendarEngine.addDaysISO(todayISO, -2), time: '21:15' },
+          { id: 'jn2', spaceId: 'sp_english', title: 'تمرین Listening', text: 'اپیزود ۱۲ پادکست گوش داده شد و ۱۰ اصطلاح جدید نوشتم.', date: CalendarEngine.addDaysISO(todayISO, -1), time: '16:40' }
+        ] : []
+      };
+    }
+
+    let state = loadState();
+    // وضعیت موقت فرم ثبت سریع فعالیت و فیلتر گزارش تفکیکی
+    let uiState = {
+      logSpaceId: (state.spaces[0] && state.spaces[0].id) || 'sp_study',
+      logSubtag: '',
+      statsTopicSpace: 'all',
+      heatmapFilter: 'all' // 'all' | 'sp_study' | 'sp_english' | 'sp_sport'
+    };
+
+    function loadState() {
+      try {
+        // بازیابی خودکار از کلید قبلی در صورت وجود تا اطلاعات کاربر از دست نرود
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
+        if (!raw) return createInitialState(true);
+        const parsed = JSON.parse(raw);
+        const todayISO = CalendarEngine.toISO(new Date());
+        parsed.selectedDate = parsed.selectedDate || todayISO;
+        parsed.selectedHeatmapDate = parsed.selectedHeatmapDate || todayISO;
+        parsed.dailyLogs = parsed.dailyLogs || {};
+        parsed.goals = parsed.goals || [];
+        parsed.journeyNotes = parsed.journeyNotes || [];
+        if (!Array.isArray(parsed.spaces) || parsed.spaces.length === 0) {
+          parsed.spaces = JSON.parse(JSON.stringify(DEFAULT_SPACES));
+        }
+        if (typeof parsed.userName !== 'string') parsed.userName = '';
+        if (typeof parsed.onboardingDone !== 'boolean') {
+          parsed.onboardingDone = !!parsed.userName.trim();
+        }
+        return parsed;
+      } catch (e) {
+        return createInitialState(true);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('خطا در ذخیره حافظه مرورگر', 'error');
+      }
+    }
+
+    function ensureDayLog(iso) {
+      if (!state.dailyLogs[iso]) {
+        state.dailyLogs[iso] = { taskProgress: {}, wins: [], restDay: false, firedReminders: {} };
+      }
+      if (!state.dailyLogs[iso].taskProgress) state.dailyLogs[iso].taskProgress = {};
+      if (!state.dailyLogs[iso].wins) state.dailyLogs[iso].wins = [];
+      if (!state.dailyLogs[iso].firedReminders) state.dailyLogs[iso].firedReminders = {};
+      return state.dailyLogs[iso];
+    }
+
+    function getSpace(spaceId) {
+      return state.spaces.find(s => s.id === spaceId) || state.spaces[0] || { id: 'none', name: 'عمومی', nameEn: 'General', color: '#64748B', icon: '✨' };
+    }
+
+    function getSpaceLabel(space) {
+      if (!space) return '';
+      return state.lang === 'fa' ? space.name : (space.nameEn || space.name);
+    }
+
+    function getSubtagLabel(st) {
+      if (!st) return '';
+      if (typeof st === 'string') return st;
+      return state.lang === 'fa' ? st.fa : (st.en || st.fa);
+    }
+
+    function getTopicPlaceholder(space) {
+      if (!space) return t('topicPlaceholderGeneral');
+      if (space.topicKind === 'study' || space.id === 'sp_study') return t('topicPlaceholderStudy');
+      if (space.topicKind === 'english' || space.id === 'sp_english') return t('topicPlaceholderEnglish');
+      return t('topicPlaceholderGeneral');
+    }
+
+    // استخراج لیست کتاب‌ها، دروس و موضوعات ثبت‌شده قبلی برای پیشنهاد خودکار
+    function getKnownTopics(spaceId) {
+      const set = new Set();
+      Object.values(state.dailyLogs || {}).forEach(log => {
+        (log.wins || []).forEach(w => {
+          if (w.topic && (!spaceId || w.spaceId === spaceId)) set.add(w.topic.trim());
+        });
+      });
+      state.tasks.forEach(tk => {
+        if (tk.topic && (!spaceId || tk.spaceId === spaceId)) set.add(tk.topic.trim());
+      });
+      return Array.from(set);
+    }
+
+    /*************************************************************************
+     * ۴. سیستم یادآور هوشمند (صدای ملایم Web Audio + بنر داخل اپ + اعلان مرورگر)
+     *************************************************************************/
+    let activeReminderBanner = null;
+    let snoozeQueue = {};
+
+    function playChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        [523.25, 659.25, 783.99].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.12);
+          gain.gain.exponentialRampToValueAtTime(0.12, now + idx * 0.12 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.12 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.12);
+          osc.stop(now + idx * 0.12 + 0.36);
+        });
+      } catch (e) {}
+    }
+
+    function triggerReminderAlert(task, timeLabel) {
+      activeReminderBanner = {
+        taskId: task.id,
+        title: task.title,
+        spaceId: task.spaceId,
+        time: timeLabel
+      };
+      playChime();
+      renderReminderBanner();
+
+      // ارسال اعلان سیستمی مرورگر در صورت داشتن مجوز
+      try {
+        if ('Notification' in window && Notification.permission === 'granted') {
+          new Notification(`${t('brand')} • ${t('reminderLabel')}`, {
+            body: `${task.title} (${fmtNum(timeLabel)})`,
+          });
+        }
+      } catch (e) {}
+    }
+
+    function checkReminders() {
+      const now = new Date();
+      const todayISO = CalendarEngine.toISO(now);
+      const nowHHMM = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const log = ensureDayLog(todayISO);
+      const todayTasks = getTasksForDate(todayISO);
+
+      todayTasks.forEach(task => {
+        const prog = log.taskProgress[task.id];
+        if (prog && prog.done) return;
+
+        // بررسی تعویق (Snooze)
+        if (snoozeQueue[task.id] && Date.now() >= snoozeQueue[task.id]) {
+          delete snoozeQueue[task.id];
+          triggerReminderAlert(task, nowHHMM);
+          return;
+        }
+
+        // بررسی زمان اصلی یادآور
+        if (task.reminderTime && task.reminderTime === nowHHMM && !log.firedReminders[task.id]) {
+          log.firedReminders[task.id] = true;
+          saveState();
+          triggerReminderAlert(task, task.reminderTime);
+        }
+      });
+    }
+
+    function renderReminderBanner() {
+      const box = document.getElementById('reminderBannerContainer');
+      if (!activeReminderBanner) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+      const sp = getSpace(activeReminderBanner.spaceId);
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="animate-fade-up rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/60 p-3.5 shadow-soft flex flex-col gap-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-900/60 flex items-center justify-center text-lg">🔔</span>
+              <div>
+                <div class="text-xs font-semibold text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
+                  <span>${t('reminderLabel')}</span>
+                  <span>•</span>
+                  <span>${fmtNum(activeReminderBanner.time)}</span>
+                  <span class="px-1.5 py-0.5 rounded-md text-[10px]" style="background:${sp.color}20;color:${sp.color}">${sp.icon} ${escapeHtml(getSpaceLabel(sp))}</span>
+                </div>
+                <div class="text-sm font-bold text-slate-800 dark:text-slate-100 mt-0.5">${escapeHtml(activeReminderBanner.title)}</div>
+              </div>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="handleReminderDone()" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">${t('markDone')}</button>
+            <button onclick="handleReminderSnooze()" class="flex-1 py-2 px-3 rounded-xl bg-white dark:bg-darkcard border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200 text-xs font-semibold transition">${t('snooze30')}</button>
+            <button onclick="handleReminderDismiss()" class="py-2 px-3 rounded-xl text-slate-500 hover:text-slate-800 dark:text-slate-400 text-xs font-medium">${t('dismiss')}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    window.handleReminderDone = function() {
+      if (activeReminderBanner && activeReminderBanner.taskId && activeReminderBanner.taskId !== 'test') {
+        const todayISO = CalendarEngine.toISO(new Date());
+        const log = ensureDayLog(todayISO);
+        const task = state.tasks.find(x => x.id === activeReminderBanner.taskId);
+        if (task) {
+          const cur = log.taskProgress[task.id] || { done: false, value: 0, minutes: 0 };
+          cur.done = true;
+          if (task.type === 'numeric' && cur.value < task.target) cur.value = task.target;
+          if (task.type === 'timer' && cur.minutes < task.target) cur.minutes = task.target;
+          log.taskProgress[task.id] = cur;
+          saveState();
+        }
+      }
+      activeReminderBanner = null;
+      renderReminderBanner();
+      render();
+      showToast(t('savedToast'));
+    };
+
+    window.handleReminderSnooze = function() {
+      if (activeReminderBanner && activeReminderBanner.taskId) {
+        snoozeQueue[activeReminderBanner.taskId] = Date.now() + 30 * 60 * 1000;
+      }
+      activeReminderBanner = null;
+      renderReminderBanner();
+      showToast(state.lang === 'fa' ? 'یادآور به ۳۰ دقیقه بعد منتقل شد' : 'Snoozed for 30 minutes');
+    };
+
+    window.handleReminderDismiss = function() {
+      activeReminderBanner = null;
+      renderReminderBanner();
+    };
+
+    /*************************************************************************
+     * ۵. موتور تایمر تمرکز (کرنومتر و پومودورو)
+     *************************************************************************/
+    const TimerEngine = {
+      active: false,
+      running: false,
+      mode: 'stopwatch', // 'stopwatch' | 'pomodoro'
+      taskId: null,
+      spaceId: null,
+      title: '',
+      elapsedSeconds: 0,
+      pomodoroTotal: 25 * 60,
+      intervalId: null,
+
+      startForTask(taskId) {
+        const task = state.tasks.find(x => x.id === taskId);
+        if (!task) return;
+        if (this.active && this.taskId === taskId) {
+          this.togglePause();
+          return;
+        }
+        if (this.active) this.saveAndClose();
+        this.active = true;
+        this.running = true;
+        this.mode = 'stopwatch';
+        this.taskId = task.id;
+        this.spaceId = task.spaceId;
+        this.title = task.title;
+        this.elapsedSeconds = 0;
+        this._startInterval();
+        renderFloatingTimer();
+      },
+
+      startFree(spaceId) {
+        if (this.active) this.saveAndClose();
+        const sp = getSpace(spaceId || (state.spaces[0] && state.spaces[0].id));
+        this.active = true;
+        this.running = true;
+        this.mode = 'pomodoro';
+        this.taskId = null;
+        this.spaceId = sp.id;
+        this.title = state.lang === 'fa' ? `جلسه تمرکز (${sp.name})` : `Focus (${getSpaceLabel(sp)})`;
+        this.elapsedSeconds = 0;
+        this._startInterval();
+        renderFloatingTimer();
+      },
+
+      _startInterval() {
+        clearInterval(this.intervalId);
+        this.intervalId = setInterval(() => {
+          if (!this.running) return;
+          this.elapsedSeconds += 1;
+          if (this.mode === 'pomodoro' && this.elapsedSeconds >= this.pomodoroTotal) {
+            this.running = false;
+            playChime();
+            showToast(state.lang === 'fa' ? 'پومودورو ۲۵ دقیقه‌ای به پایان رسید! 🎉' : '25m Pomodoro complete! 🎉');
+          }
+          renderFloatingTimer();
+        }, 1000);
+      },
+
+      togglePause() {
+        this.running = !this.running;
+        renderFloatingTimer();
+      },
+
+      switchMode(newMode) {
+        this.mode = newMode;
+        renderFloatingTimer();
+      },
+
+      saveAndClose() {
+        clearInterval(this.intervalId);
+        const mins = Math.max(1, Math.round(this.elapsedSeconds / 60));
+        if (this.elapsedSeconds >= 10) {
+          const log = ensureDayLog(state.selectedDate);
+          if (this.taskId) {
+            const task = state.tasks.find(x => x.id === this.taskId);
+            const cur = log.taskProgress[this.taskId] || { done: false, value: 0, minutes: 0 };
+            cur.minutes = (cur.minutes || 0) + mins;
+            if (task && cur.minutes >= (task.target || 1)) cur.done = true;
+            log.taskProgress[this.taskId] = cur;
+          } else {
+            const now = new Date();
+            const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            log.wins.unshift({
+              id: uid('w'),
+              text: this.title,
+              spaceId: this.spaceId,
+              time: hhmm,
+              minutes: mins
+            });
+          }
+          saveState();
+          showToast(state.lang === 'fa' ? `${fmtNum(mins)} دقیقه تمرکز ثبت شد ✓` : `${mins} min focus logged ✓`);
+        }
+        this.active = false;
+        this.running = false;
+        this.elapsedSeconds = 0;
+        this.taskId = null;
+        renderFloatingTimer();
+        render();
+      }
+    };
+
+    function formatClock(totalSec) {
+      const m = Math.floor(totalSec / 60);
+      const s = totalSec % 60;
+      return fmtNum(`${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`);
+    }
+
+    function renderFloatingTimer() {
+      const bar = document.getElementById('floatingTimerBar');
+      if (!TimerEngine.active) {
+        bar.classList.add('hidden');
+        bar.innerHTML = '';
+        return;
+      }
+      const displaySec = TimerEngine.mode === 'pomodoro'
+        ? Math.max(0, TimerEngine.pomodoroTotal - TimerEngine.elapsedSeconds)
+        : TimerEngine.elapsedSeconds;
+      const sp = getSpace(TimerEngine.spaceId);
+
+      bar.classList.remove('hidden');
+      bar.innerHTML = `
+        <div class="rounded-2xl bg-slate-900 dark:bg-slate-800 text-white p-3.5 shadow-xl border border-slate-700/80 flex flex-col gap-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-xl flex items-center justify-center text-base shrink-0 ${TimerEngine.running ? 'timer-pulse' : ''}" style="background:${sp.color}30">
+                ${sp.icon}
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs text-slate-300 truncate">${escapeHtml(TimerEngine.title)}</div>
+                <div class="text-xl font-bold tabular-nums tracking-wider text-emerald-400">${formatClock(displaySec)}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="TimerEngine.togglePause()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold transition">
+                ${TimerEngine.running ? (state.lang === 'fa' ? 'توقف' : 'Pause') : (state.lang === 'fa' ? 'ادامه' : 'Resume')}
+              </button>
+              <button onclick="TimerEngine.saveAndClose()" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs font-semibold transition">
+                ${t('timerSaveClose')}
+              </button>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 text-[11px]">
+            <button onclick="TimerEngine.switchMode('stopwatch')" class="px-2.5 py-1 rounded-lg transition ${TimerEngine.mode === 'stopwatch' ? 'bg-white/15 text-white font-semibold' : 'text-slate-400'}">${t('timerStopwatch')}</button>
+            <button onclick="TimerEngine.switchMode('pomodoro')" class="px-2.5 py-1 rounded-lg transition ${TimerEngine.mode === 'pomodoro' ? 'bg-white/15 text-white font-semibold' : 'text-slate-400'}">${t('timerPomodoro')}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    /*************************************************************************
+     * ۶. توابع محاسباتی (فیلتر کارها، اسپرینت، نقشه حرارتی، نمودار دایره‌ای)
+     *************************************************************************/
+    function getTasksForDate(iso) {
+      const dt = CalendarEngine.parseISO(iso);
+      const wd = dt.getDay(); // 0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu, 5=Fri, 6=Sat
+      return state.tasks.filter(tk => {
+        if (tk.archived) return false;
+        if (tk.repeat === 'daily') return true;
+        if (tk.repeat === 'once') return tk.date === iso;
+        if (tk.repeat === 'even') return [6, 1, 3].includes(wd); // شنبه، دوشنبه، چهارشنبه
+        if (tk.repeat === 'odd') return [0, 2, 4].includes(wd);  // یکشنبه، سه‌شنبه، پنج‌شنبه
+        return true;
+      });
+    }
+
+    function computeSprintMetrics() {
+      const todayISO = CalendarEngine.toISO(new Date());
+      const start = state.sprint.startDate;
+      const target = state.sprint.targetDate;
+      const totalDays = Math.max(1, CalendarEngine.diffDaysISO(start, target));
+      const elapsedDays = Math.max(0, Math.min(totalDays, CalendarEngine.diffDaysISO(start, todayISO)));
+      const remainingDays = Math.max(0, CalendarEngine.diffDaysISO(todayISO, target));
+      const timePct = Math.round((elapsedDays / totalDays) * 100);
+
+      // محاسبه درصد پیشرفت واقعی اهداف (فقط وقتی کاربر هدف تعریف کرده)
+      let goalsPct = 0;
+      if (state.goals.length > 0) {
+        const sum = state.goals.reduce((acc, g) => acc + Math.min(1, (g.current || 0) / Math.max(1, g.target || 1)), 0);
+        goalsPct = Math.round((sum / state.goals.length) * 100);
+      }
+
+      return { totalDays, elapsedDays, remainingDays, timePct, goalsPct };
+    }
+
+    function computeDaySummary(iso) {
+      const log = state.dailyLogs[iso];
+      if (!log) return { level: 0, restDay: false, doneTasks: 0, totalMinutes: 0, winsCount: 0, items: [] };
+
+      let doneTasks = 0;
+      let partialTasks = 0;
+      let totalMinutes = 0;
+      const items = [];
+
+      Object.entries(log.taskProgress || {}).forEach(([tid, p]) => {
+        const tk = state.tasks.find(x => x.id === tid);
+        if (p.done) doneTasks++;
+        else if ((p.value || 0) > 0 || (p.minutes || 0) > 0) partialTasks++;
+        totalMinutes += (p.minutes || 0);
+        if (p.done || (p.value || 0) > 0 || (p.minutes || 0) > 0) {
+          items.push({
+            title: tk ? tk.title : (state.lang === 'fa' ? 'کار ثبت‌شده' : 'Logged Task'),
+            spaceId: tk ? tk.spaceId : null,
+            done: !!p.done,
+            minutes: p.minutes || 0,
+            value: p.value || 0,
+            unit: tk ? tk.unit : '',
+            isWin: false
+          });
+        }
+      });
+
+      const wins = log.wins || [];
+      wins.forEach(w => {
+        totalMinutes += (w.minutes || 0);
+        items.push({
+          title: w.text,
+          spaceId: w.spaceId,
+          done: true,
+          minutes: w.minutes || 0,
+          isWin: true
+        });
+      });
+
+      const score = doneTasks * 2 + partialTasks * 1 + wins.length * 1.5 + (totalMinutes / 25);
+      let level = 0;
+      if (score > 0 && score <= 2.5) level = 1;
+      else if (score > 2.5 && score <= 5.5) level = 2;
+      else if (score > 5.5 && score <= 9) level = 3;
+      else if (score > 9) level = 4;
+
+      return { level, restDay: !!log.restDay, doneTasks, totalMinutes, winsCount: wins.length, items };
+    }
+
+    function formatHoursMinutes(totalMins) {
+      const mins = Math.max(0, Math.round(totalMins || 0));
+      if (mins === 0) return `${fmtNum(0)} ${t('minutesShort')}`;
+      if (mins < 60) return `${fmtNum(mins)} ${t('minutesShort')}`;
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      if (state.lang === 'fa') {
+        return m === 0 ? `${fmtNum(h)} ساعت` : `${fmtNum(h)} ساعت و ${fmtNum(m)} دقیقه`;
+      }
+      return m === 0 ? `${h}h` : `${h}h ${m}m`;
+    }
+
+    // محاسبه وضعیت هر روز در نقشه حرارتی متناسب با دسته‌بندی انتخاب‌شده
+    function computeHeatmapCell(iso, filter) {
+      if (filter === 'all') {
+        const s = computeDaySummary(iso);
+        return {
+          level: s.level,
+          done: s.level > 0,
+          restDay: s.restDay,
+          totalMinutes: s.totalMinutes,
+          items: s.items
+        };
+      }
+
+      const log = state.dailyLogs[iso];
+      if (!log) return { level: 0, done: false, restDay: false, totalMinutes: 0, items: [] };
+
+      let totalMinutes = 0;
+      let count = 0;
+      const items = [];
+
+      Object.entries(log.taskProgress || {}).forEach(([tid, p]) => {
+        const tk = state.tasks.find(x => x.id === tid);
+        if (!tk || tk.spaceId !== filter) return;
+        const hasActivity = !!(p.done || (p.value || 0) > 0 || (p.minutes || 0) > 0);
+        if (!hasActivity) return;
+        count += 1;
+        totalMinutes += (p.minutes || 0);
+        items.push({
+          title: tk.title,
+          spaceId: tk.spaceId,
+          subtag: tk.subtag || '',
+          topic: tk.topic || '',
+          done: !!p.done,
+          minutes: p.minutes || 0,
+          value: p.value || 0,
+          unit: tk.unit || '',
+          isWin: false
+        });
+      });
+
+      (log.wins || []).forEach(w => {
+        if (w.spaceId !== filter) return;
+        count += 1;
+        totalMinutes += (w.minutes || 0);
+        items.push({
+          title: w.topic ? `${w.topic}${w.text && w.text !== w.topic ? ' — ' + w.text : ''}` : w.text,
+          spaceId: w.spaceId,
+          subtag: w.subtag || '',
+          topic: w.topic || '',
+          done: true,
+          minutes: w.minutes || 0,
+          isWin: true
+        });
+      });
+
+      // برای ورزش معیار صرفاً انجام دادن یا ندادن است (باینری)
+      if (filter === 'sp_sport') {
+        const isDone = count > 0;
+        return {
+          level: isDone ? 4 : 0,
+          done: isDone,
+          restDay: !isDone && !!log.restDay,
+          totalMinutes,
+          items
+        };
+      }
+
+      // برای مطالعه و زبان معیار شدت رنگ بر اساس مدت زمان ثبت‌شده است
+      let level = 0;
+      if (count > 0 || totalMinutes > 0) {
+        if (totalMinutes <= 30) level = 1;       // تا ۳۰ دقیقه (یا ثبت بدون دقیقه)
+        else if (totalMinutes <= 60) level = 2;  // ۳۰ تا ۶۰ دقیقه
+        else if (totalMinutes <= 120) level = 3; // ۱ تا ۲ ساعت
+        else level = 4;                          // بالای ۲ ساعت
+      }
+
+      return {
+        level,
+        done: count > 0,
+        restDay: false,
+        totalMinutes,
+        items
+      };
+    }
+
+    function computeDistribution(daysRange, mode) {
+      const todayISO = CalendarEngine.toISO(new Date());
+      const map = {};
+      state.spaces.forEach(s => { map[s.id] = 0; });
+
+      for (let i = 0; i < daysRange; i++) {
+        const iso = CalendarEngine.addDaysISO(todayISO, -i);
+        const log = state.dailyLogs[iso];
+        if (!log) continue;
+
+        Object.entries(log.taskProgress || {}).forEach(([tid, p]) => {
+          const tk = state.tasks.find(x => x.id === tid);
+          const sid = tk ? tk.spaceId : (state.spaces[0] && state.spaces[0].id);
+          if (!sid) return;
+          if (mode === 'minutes') {
+            const m = (p.minutes || 0) > 0 ? p.minutes : (p.done ? 15 : 0);
+            map[sid] = (map[sid] || 0) + m;
+          } else {
+            if (p.done) map[sid] = (map[sid] || 0) + 1;
+          }
+        });
+
+        (log.wins || []).forEach(w => {
+          const sid = w.spaceId || (state.spaces[0] && state.spaces[0].id);
+          if (!sid) return;
+          if (mode === 'minutes') {
+            map[sid] = (map[sid] || 0) + (w.minutes || 15);
+          } else {
+            map[sid] = (map[sid] || 0) + 1;
+          }
+        });
+      }
+
+      const entries = state.spaces
+        .map(sp => ({ space: sp, value: map[sp.id] || 0 }))
+        .filter(e => e.value > 0)
+        .sort((a, b) => b.value - a.value);
+
+      const total = entries.reduce((a, b) => a + b.value, 0);
+      return { entries, total };
+    }
+
+    // محاسبه آمار تفکیکی بر اساس نام کتاب، درس یا زیربخش (برای تب گزارش)
+    function computeTopicBreakdown(daysRange, spaceFilter = 'all') {
+      const todayISO = CalendarEngine.toISO(new Date());
+      const map = {};
+
+      const addEntry = (key, label, spaceId, subtag, mins) => {
+        if (!map[key]) {
+          map[key] = { label, spaceId, subtag: subtag || '', minutes: 0, count: 0 };
+        }
+        map[key].minutes += mins;
+        map[key].count += 1;
+      };
+
+      for (let i = 0; i < daysRange; i++) {
+        const iso = CalendarEngine.addDaysISO(todayISO, -i);
+        const log = state.dailyLogs[iso];
+        if (!log) continue;
+
+        (log.wins || []).forEach(w => {
+          if (spaceFilter !== 'all' && w.spaceId !== spaceFilter) return;
+          const topic = (w.topic || '').trim();
+          const sub = (w.subtag || '').trim();
+          if (!topic && !sub) return;
+          const label = topic || sub;
+          const key = `${w.spaceId}__${label.toLowerCase()}`;
+          addEntry(key, label, w.spaceId, topic ? sub : '', w.minutes || 0);
+        });
+
+        Object.entries(log.taskProgress || {}).forEach(([tid, p]) => {
+          if (!p.done && !(p.minutes > 0)) return;
+          const tk = state.tasks.find(x => x.id === tid);
+          if (!tk) return;
+          if (spaceFilter !== 'all' && tk.spaceId !== spaceFilter) return;
+          const topic = (tk.topic || '').trim();
+          const sub = (tk.subtag || '').trim();
+          if (!topic && !sub) return;
+          const label = topic || sub;
+          const key = `${tk.spaceId}__${label.toLowerCase()}`;
+          addEntry(key, label, tk.spaceId, topic ? sub : '', p.minutes || 0);
+        });
+      }
+
+      return Object.values(map).sort((a, b) => (b.minutes - a.minutes) || (b.count - a.count));
+    }
+
+    /*************************************************************************
+     * ۷. رندر صفحات ۴ تب اصلی (امروز، اهداف، حوزه‌ها، گزارش)
+     *************************************************************************/
+    function applyDirectionAndTheme() {
+      document.documentElement.dir = state.lang === 'fa' ? 'rtl' : 'ltr';
+      document.documentElement.lang = state.lang;
+      document.body.classList.toggle('font-fa', state.lang === 'fa');
+      document.body.classList.toggle('font-en', state.lang === 'en');
+      document.documentElement.classList.toggle('dark', state.theme === 'dark');
+
+      // هماهنگ‌سازی رنگ نوار وضعیت بالای گوشی با تم روشن یا تاریک
+      const themeMeta = document.getElementById('metaThemeColor');
+      if (themeMeta) {
+        themeMeta.setAttribute('content', state.theme === 'dark' ? '#121510' : '#F8F9F4');
+      }
+
+      document.getElementById('brandTitle').textContent = t('brand');
+      document.getElementById('btnToggleLang').textContent = state.lang === 'fa' ? 'EN' : 'فا';
+      document.getElementById('themeIcon').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+      document.getElementById('headerDateSub').textContent = CalendarEngine.formatDisplay(CalendarEngine.toISO(new Date()), state.lang, true);
+
+      // نمایش شیک و مینیمال نام کاربر در گوشه هدر
+      const userBadge = document.getElementById('headerUserBadge');
+      if (userBadge) {
+        const cleanName = (state.userName || '').trim();
+        if (cleanName) {
+          userBadge.classList.remove('hidden');
+          userBadge.classList.add('inline-flex');
+          userBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span><span class="truncate">${escapeHtml(cleanName)}</span>`;
+          userBadge.title = state.lang === 'fa' ? `فضای شخصی ${cleanName}` : `${cleanName}'s personal space`;
+        } else {
+          userBadge.classList.add('hidden');
+          userBadge.classList.remove('inline-flex');
+        }
+      }
+
+      // برچسب تب‌ها و حالت فعال
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const tab = btn.dataset.tab;
+        const labelEl = btn.querySelector('[data-i18n]');
+        if (labelEl) labelEl.textContent = t(labelEl.dataset.i18n);
+
+        const isActive = tab === state.activeTab;
+        btn.className = `nav-btn flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl transition ${
+          isActive
+            ? 'text-emerald-600 dark:text-emerald-400 bg-emerald-50/80 dark:bg-emerald-950/40 font-semibold'
+            : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+        }`;
+      });
+    }
+
+    function render() {
+      applyDirectionAndTheme();
+      renderWelcomeScreen();
+      const main = document.getElementById('mainContent');
+
+      if (state.activeTab === 'today') main.innerHTML = renderTodayTab();
+      else if (state.activeTab === 'goals') main.innerHTML = renderGoalsTab();
+      else if (state.activeTab === 'spaces') main.innerHTML = renderSpacesTab();
+      else if (state.activeTab === 'stats') main.innerHTML = renderStatsTab();
+
+      renderFloatingTimer();
+    }
+
+    /* ---------------------- صفحه خوش‌آمدگویی ورود اول ---------------------- */
+    function renderWelcomeScreen() {
+      const overlay = document.getElementById('welcomeOverlay');
+      if (!overlay) return;
+
+      if (state.onboardingDone) {
+        overlay.classList.add('hidden');
+        overlay.innerHTML = '';
+        return;
+      }
+
+      const prevTyped = document.getElementById('welcomeNameInput')?.value || state.userName || '';
+
+      overlay.classList.remove('hidden');
+      overlay.innerHTML = `
+        <div class="animate-fade-up w-full max-w-md bg-white dark:bg-darkcard rounded-3xl border border-warmborder dark:border-darkborder p-6 sm:p-8 shadow-soft space-y-6 relative">
+          <!-- دکمه تغییر زبان در صفحه خوش‌آمدگویی -->
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-600 text-white flex items-center justify-center shadow-sm">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3.2C8.2 5.4 6 9.3 6 13.1c0 4 2.7 7.2 6 7.2s6-3.2 6-7.2c0-3.8-2.2-7.7-6-9.9z" />
+                  <path d="M9.6 7.2c0 4.2 1 8.5 2.4 13.1" />
+                  <path d="M14.4 7.2c0 4.2-1 8.5-2.4 13.1" />
+                </svg>
+              </div>
+              <span class="font-en text-lg font-bold tracking-tight text-slate-900 dark:text-white">Pistachio</span>
+            </div>
+            <button type="button" onclick="toggleWelcomeLang()" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-warmbg dark:bg-darkbg border border-warmborder dark:border-darkborder hover:border-emerald-400 transition">
+              ${state.lang === 'fa' ? 'EN' : 'فا'}
+            </button>
+          </div>
+
+          <div class="space-y-1.5">
+            <h2 class="text-xl font-bold text-slate-900 dark:text-white">${t('welcomeTitle')}</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">${t('welcomeSub')}</p>
+          </div>
+
+          <form onsubmit="handleWelcomeSubmit(event)" class="space-y-4">
+            <div>
+              <label for="welcomeNameInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">${t('welcomeNameLabel')}</label>
+              <input id="welcomeNameInput" type="text" maxlength="32" required autocomplete="name" value="${escapeHtml(prevTyped)}" placeholder="${t('welcomeNamePlaceholder')}"
+                class="w-full px-4 py-3 rounded-2xl bg-warmbg dark:bg-darkbg border border-warmborder dark:border-darkborder text-sm font-medium focus:outline-none focus:border-emerald-500 transition" />
+            </div>
+
+            <button type="submit" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-sm font-bold shadow-float transition">
+              ${t('welcomeStartBtn')}
+            </button>
+
+            <p class="text-[11px] text-center text-slate-400 dark:text-slate-500 leading-relaxed pt-1">
+              ${t('welcomeNote')}
+            </p>
+          </form>
+        </div>
+      `;
+    }
+
+    /* ---------------------- تب ۱: امروز (Today) ---------------------- */
+    function renderTodayTab() {
+      const todayISO = CalendarEngine.toISO(new Date());
+      const curISO = state.selectedDate;
+      const isToday = curISO === todayISO;
+      const sprint = computeSprintMetrics();
+      const log = ensureDayLog(curISO);
+      const daySummary = computeDaySummary(curISO);
+      const allTasks = getTasksForDate(curISO);
+      const filteredTasks = state.selectedSpaceFilter === 'all'
+        ? allTasks
+        : allTasks.filter(tk => tk.spaceId === state.selectedSpaceFilter);
+      const filteredWins = state.selectedSpaceFilter === 'all'
+        ? log.wins
+        : log.wins.filter(w => w.spaceId === state.selectedSpaceFilter);
+
+      // اطمینان از معتبر بودن حوزه انتخاب‌شده برای فرم ثبت فعالیت
+      if (!state.spaces.some(s => s.id === uiState.logSpaceId)) {
+        uiState.logSpaceId = state.spaces[0]?.id || '';
+        uiState.logSubtag = '';
+      }
+      const activeLogSpace = getSpace(uiState.logSpaceId);
+      const activeSubtags = activeLogSpace.subtags || [];
+      const knownTopics = getKnownTopics(activeLogSpace.id);
+
+      const sprintTitle = state.lang === 'fa' ? state.sprint.titleFa : (state.sprint.titleEn || state.sprint.titleFa);
+
+      const demoBanner = state.demoDataBanner ? `
+        <div class="rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/50 px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+          <span class="text-emerald-900 dark:text-emerald-200">${t('demoBannerText')}</span>
+          <button onclick="openConfirmClearModal()" class="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-semibold hover:bg-emerald-700 transition">${t('startFreshBtn')}</button>
+        </div>
+      ` : '';
+
+      // ویجت شمارش معکوس انعطاف‌پذیر (تک‌نواره پیش‌فرض یا دونواره اختیاری)
+      const countdownCard = `
+        <section class="rounded-3xl bg-white dark:bg-darkcard border border-warmborder dark:border-darkborder p-4 sm:p-5 shadow-soft">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+                <span>🎯</span>
+                <span>${escapeHtml(sprintTitle)}</span>
+                <span>•</span>
+                <span>${CalendarEngine.formatShort(state.sprint.targetDate, state.lang)}</span>
+              </div>
+              <div class="mt-1 flex items-baseline gap-2">
+                ${sprint.remainingDays > 0 ? `
+                  <span class="text-3xl font-bold text-slate-900 dark:text-white tracking-tight">${fmtNum(sprint.remainingDays)}</span>
+                  <span class="text-sm font-medium text-emerald-600 dark:text-emerald-400">${t('daysLeft')}</span>
+                ` : `
+                  <span class="text-lg font-bold text-emerald-600">${t('sprintEnded')}</span>
+                `}
+              </div>
+            </div>
+            <button onclick="switchTab('goals')" class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-emerald-50 hover:text-emerald-700 transition">
+              ${state.lang === 'fa' ? 'تنظیمات' : 'Edit'}
+            </button>
+          </div>
+
+          <!-- نوار زمان سپری‌شده (همیشه نمایش داده می‌شود) -->
+          <div class="mt-4 space-y-3">
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <span class="text-slate-600 dark:text-slate-300 font-medium">${t('timeElapsed')} (${fmtNum(sprint.elapsedDays)} / ${fmtNum(sprint.totalDays)})</span>
+                <span class="font-bold text-slate-700 dark:text-slate-200">${fmtNum(sprint.timePct)}%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                <div class="h-full rounded-full bg-gradient-to-l from-slate-500 to-slate-400 dark:from-slate-400 dark:to-slate-500 transition-all duration-500" style="width:${sprint.timePct}%"></div>
+              </div>
+            </div>
+
+            ${state.sprint.goalModeEnabled ? `
+              <!-- نوار دوم اختیاری: پیشرفت واقعی اهداف -->
+              <div>
+                <div class="flex items-center justify-between text-xs mb-1.5">
+                  <span class="text-emerald-700 dark:text-emerald-400 font-medium">${t('goalsProgress')}</span>
+                  <span class="font-bold text-emerald-600 dark:text-emerald-400">${fmtNum(sprint.goalsPct)}%</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 overflow-hidden">
+                  <div class="h-full rounded-full bg-gradient-to-l from-emerald-500 to-teal-400 transition-all duration-500" style="width:${sprint.goalsPct}%"></div>
+                </div>
+              </div>
+            ` : `
+              <div class="flex items-center justify-between pt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                <span>${t('flexibleModeHint')}</span>
+                <button onclick="switchTab('goals')" class="text-emerald-600 dark:text-emerald-400 font-semibold hover:underline">${t('enableGoalsLink')}</button>
+              </div>
+            `}
+          </div>
+
+          <!-- خلاصه آمار سریع امروز -->
+          <div class="grid grid-cols-3 gap-2 mt-4 pt-3.5 border-t border-warmborder dark:border-darkborder">
+            <div class="rounded-2xl bg-warmbg dark:bg-darkbg/70 p-2.5 text-center">
+              <div class="text-base font-bold text-slate-900 dark:text-white">${fmtNum(log.wins.length)}</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${t('totalWins')}</div>
+            </div>
+            <div class="rounded-2xl bg-warmbg dark:bg-darkbg/70 p-2.5 text-center">
+              <div class="text-base font-bold text-emerald-600 dark:text-emerald-400">${fmtNum(daySummary.totalMinutes)} <span class="text-[10px] font-medium">${t('minutesShort')}</span></div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${t('focusedTime')}</div>
+            </div>
+            <div class="rounded-2xl bg-warmbg dark:bg-darkbg/70 p-2.5 text-center">
+              <div class="text-base font-bold text-slate-900 dark:text-white">${fmtNum(daySummary.doneTasks)}/${fmtNum(allTasks.length)}</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${t('completedCount')}</div>
+            </div>
+          </div>
+        </section>
+      `;
+
+      // نوار جابه‌جایی تاریخ روزانه + دکمه تایمر آزاد
+      const dateBar = `
+        <section class="flex items-center justify-between gap-2 bg-white dark:bg-darkcard rounded-2xl border border-warmborder dark:border-darkborder px-3 py-2 shadow-soft">
+          <div class="flex items-center gap-1">
+            <button onclick="shiftDate(-1)" class="w-8 h-8 rounded-xl bg-warmbg dark:bg-darkbg hover:bg-emerald-50 dark:hover:bg-emerald-950/50 flex items-center justify-center text-slate-600 dark:text-slate-300 transition" aria-label="Previous day">
+              ${state.lang === 'fa' ? '›' : '‹'}
+            </button>
+            <div class="px-2 text-center">
+              <div class="text-xs font-bold text-slate-800 dark:text-slate-100">${CalendarEngine.formatDisplay(curISO, state.lang, true)}</div>
+              ${!isToday ? `<button onclick="resetSelectedDate()" class="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">${t('todayLabel')}</button>` : ''}
+            </div>
+            <button onclick="shiftDate(1)" class="w-8 h-8 rounded-xl bg-warmbg dark:bg-darkbg hover:bg-emerald-50 dark:hover:bg-emerald-950/50 flex items-center justify-center text-slate-600 dark:text-slate-300 transition" aria-label="Next day">
+              ${state.lang === 'fa' ? '‹' : '›'}
+            </button>
+          </div>
+          <button onclick="TimerEngine.startFree('${uiState.logSpaceId}')" class="px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 text-xs font-semibold flex items-center gap-1.5 transition shrink-0">
+            <span>⏱</span>
+            <span>${t('freeTimerBtn')}</span>
+          </button>
+        </section>
+      `;
+
+      // فیلتر سریع حوزه‌ها برای لیست فعالیت‌ها و روتین‌ها
+      const filterPills = `
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+          <button onclick="setSpaceFilter('all')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold transition border ${
+            state.selectedSpaceFilter === 'all'
+              ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-transparent'
+              : 'bg-white dark:bg-darkcard border-warmborder dark:border-darkborder text-slate-600 dark:text-slate-300 hover:border-emerald-400'
+          }">${t('allSpaces')}</button>
+          ${state.spaces.map(sp => {
+            const active = state.selectedSpaceFilter === sp.id;
+            return `
+              <button onclick="setSpaceFilter('${sp.id}')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition border ${
+                active
+                  ? 'text-white border-transparent shadow-xs'
+                  : 'bg-white dark:bg-darkcard border-warmborder dark:border-darkborder text-slate-600 dark:text-slate-300 hover:border-emerald-400'
+              }" style="${active ? `background:${sp.color}` : ''}">
+                <span>${sp.icon}</span>
+                <span>${escapeHtml(getSpaceLabel(sp))}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      // بخش اصلی و اولویت اول: ثبت آزادانه فعالیت‌های امروز (Activity Log)
+      const activityLogSection = `
+        <section class="rounded-3xl bg-white dark:bg-darkcard border border-warmborder dark:border-darkborder p-4 sm:p-5 shadow-soft space-y-3.5">
+          <div>
+            <h2 class="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+              <span>🌿</span>
+              <span>${t('dailyWinsTitle')}</span>
+            </h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${t('dailyWinsSub')}</p>
+          </div>
+
+          <form onsubmit="handleAddWin(event)" class="space-y-2.5">
+            <!-- انتخاب سریع دسته‌بندی با یک لمس -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              ${state.spaces.map(sp => {
+                const isSel = sp.id === activeLogSpace.id;
+                return `
+                  <button type="button" onclick="selectLogSpace('${sp.id}')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition border ${
+                    isSel
+                      ? 'text-white border-transparent shadow-xs'
+                      : 'bg-warmbg dark:bg-darkbg border-warmborder dark:border-darkborder text-slate-600 dark:text-slate-300 hover:border-emerald-400'
+                  }" style="${isSel ? `background:${sp.color}` : ''}">
+                    <span>${sp.icon}</span>
+                    <span>${escapeHtml(getSpaceLabel(sp))}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- زیربخش‌های پیشنهادی اختیاری (مثلاً مهارت‌های ۴گانه زبان یا نوع مطالعه/ورزش) -->
+            ${activeSubtags.length > 0 ? `
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${activeSubtags.map(st => {
+                  const lbl = getSubtagLabel(st);
+                  const isSel = uiState.logSubtag === lbl;
+                  return `
+                    <button type="button" onclick="selectLogSubtag('${escapeHtml(lbl)}')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium transition border ${
+                      isSel
+                        ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 text-emerald-800 dark:text-emerald-200'
+                        : 'bg-warmbg/70 dark:bg-darkbg border-warmborder dark:border-darkborder text-slate-500 dark:text-slate-400 hover:border-emerald-400'
+                    }">
+                      ${escapeHtml(lbl)}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            ` : ''}
+
+            <!-- فیلد نام کتاب، درس یا منبع (اختیاری؛ برای ردیابی دقیق آمار مطالعه و زبان) -->
+            ${activeLogSpace.supportsTopic ? `
+              <div>
+                <input id="winTopicInput" list="knownTopicsList" type="text" placeholder="${getTopicPlaceholder(activeLogSpace)}"
+                  class="w-full px-3.5 py-2 rounded-xl bg-warmbg dark:bg-darkbg border border-warmborder dark:border-darkborder text-xs font-medium focus:outline-none focus:border-emerald-500 transition" />
+                <datalist id="knownTopicsList">
+                  ${knownTopics.map(tp => `<option value="${escapeHtml(tp)}"></option>`).join('')}
+                </datalist>
+              </div>
+            ` : ''}
+
+            <!-- توضیح کوتاه + مدت زمان + دکمه ثبت -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+              <input id="winTextInput" type="text" placeholder="${t('winPlaceholder')}"
+                class="flex-1 px-3.5 py-2.5 rounded-2xl bg-warmbg dark:bg-darkbg border border-warmborder dark:border-darkborder text-xs sm:text-sm focus:outline-none focus:border-emerald-500 transition" />
+              <div class="flex items-center gap-2">
+                <input id="winMinInput" type="number" min="0" max="600" placeholder="${t('minutesOpt')}"
+                  class="w-24 sm:w-24 px-3 py-2.5 rounded-2xl bg-warmbg dark:bg-darkbg border border-warmborder dark:border-darkborder text-xs text-center focus:outline-none focus:border-emerald-500" />
+                <button type="submit" class="flex-1 sm:flex-none px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs">
+                  ${t('addWinBtn')}
+                </button>
+              </div>
+            </div>
+          </form>
+
+          ${filteredWins.length > 0 ? `
+            <div class="space-y-2 pt-1">
+              ${filteredWins.map(w => {
+                const sp = getSpace(w.spaceId);
+                return `
+                  <div class="flex items-center justify-between gap-2 rounded-2xl bg-warmbg dark:bg-darkbg/70 px-3 py-2.5">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <span class="w-8 h-8 rounded-xl flex items-center justify-center text-sm shrink-0" style="background:${sp.color}22">${sp.icon}</span>
+                      <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                          ${w.topic ? `<span class="text-xs font-bold text-slate-900 dark:text-white">${escapeHtml(w.topic)}</span>` : ''}
+                          ${w.subtag ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold" style="background:${sp.color}18;color:${sp.color}">${escapeHtml(w.subtag)}</span>` : ''}
+                        </div>
+                        ${w.text && w.text !== w.subtag && w.text !== w.topic ? `<div class="text-xs text-slate-700 dark:text-slate-200 break-words mt-0.5">${escapeHtml(w.text)}</div>` : ''}
+                        <div class="text-[10px] text-slate-400 flex items-center gap-1.5 mt-0.5">
+                          <span>${escapeHtml(getSpaceLabel(sp))}</span>
+                          ${w.minutes ? `<span>• ${fmtNum(w.minutes)} ${t('minutesShort')}</span>` : ''}
+                          ${w.time ? `<span>• ${fmtNum(w.time)}</span>` : ''}
+                        </div>
+                      </div>
+                    </div>
+                    <button onclick="deleteWin('${w.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 transition" title="${t('deleteBtn')}">✕</button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          ` : ''}
+
+          <!-- دکمه روز استراحت مجاز (انگیزه بدون استرس) -->
+          <div class="pt-2 border-t border-warmborder dark:border-darkborder">
+            <button onclick="toggleRestDay()" class="w-full py-2 px-3 rounded-2xl text-xs font-semibold transition flex items-center justify-center gap-2 ${
+              log.restDay
+                ? 'bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800'
+                : 'bg-warmbg dark:bg-darkbg text-slate-500 dark:text-slate-400 hover:text-sky-700'
+            }">
+              <span>☕</span>
+              <span>${log.restDay ? t('restDayActive') : t('restDayBtn')}</span>
+            </button>
+          </div>
+        </section>
+      `;
+
+      // بخش دوم (اختیاری): روتین‌ها و کارهای از پیش برنامه‌ریزی‌شده
+      const tasksSection = `
+        <section class="space-y-2.5">
+          <div class="flex items-center justify-between px-1">
+            <div class="flex items-center gap-2">
+              <h2 class="text-sm font-bold text-slate-800 dark:text-slate-100">${t('todayTasks')}</h2>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">${t('optionalBadge')}</span>
+            </div>
+            <button onclick="openTaskModal()" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">+ ${t('addTask')}</button>
+          </div>
+
+          ${filteredTasks.length === 0 ? `
+            <div class="rounded-3xl bg-white dark:bg-darkcard border border-dashed border-slate-300 dark:border-slate-700 p-5 text-center text-xs text-slate-500 dark:text-slate-400">
+              ${t('noTasksYet')}
+            </div>
+          ` : filteredTasks.map(task => renderTaskCard(task, log)).join('')}
+        </section>
+      `;
+
+      return `${demoBanner}${countdownCard}${dateBar}${filterPills}${activityLogSection}${tasksSection}`;
+    }
+
+    function renderTaskCard(task, log) {
+      const sp = getSpace(task.spaceId);
+      const prog = log.taskProgress[task.id] || { done: false, value: 0, minutes: 0 };
+      const isTimerRunning = TimerEngine.active && TimerEngine.taskId === task.id && TimerEngine.running;
+
+      let controlHtml = '';
+      let progressBarHtml = '';
+
+      if (task.type === 'check') {
+        controlHtml = `
+          <button onclick="toggleCheckTask('${task.id}')" class="w-7 h-7 rounded-xl border-2 flex items-center justify-center transition shrink-0 ${
+            prog.done
+              ? 'bg-emerald-500 border-emerald-500 text-white'
+              : 'border-slate-300 dark:border-slate-600 hover:border-emerald-500'
+          }">
+            ${prog.done ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>' : ''}
+          </button>
+        `;
+      } else if (task.type === 'numeric') {
+        const pct = Math.min(100, Math.round(((prog.value || 0) / Math.max(1, task.target)) * 100));
+        controlHtml = `
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="stepNumericTask('${task.id}', -1)" class="w-7 h-7 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-bold flex items-center justify-center">−</button>
+            <span class="min-w-[3.2rem] text-center text-xs font-bold ${prog.done ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-700 dark:text-slate-200'}">
+              ${fmtNum(prog.value || 0)}/${fmtNum(task.target)}
+            </span>
+            <button onclick="stepNumericTask('${task.id}', 1)" class="w-7 h-7 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 text-sm font-bold flex items-center justify-center">+</button>
+          </div>
+        `;
+        progressBarHtml = `
+          <div class="mt-2.5 flex items-center gap-2">
+            <div class="flex-1 h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-300" style="width:${pct}%;background:${prog.done ? '#71954B' : sp.color}"></div>
+            </div>
+            <span class="text-[10px] text-slate-400">${escapeHtml(task.unit || '')}</span>
+          </div>
+        `;
+      } else if (task.type === 'timer') {
+        const pct = Math.min(100, Math.round(((prog.minutes || 0) / Math.max(1, task.target)) * 100));
+        controlHtml = `
+          <button onclick="TimerEngine.startForTask('${task.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 shrink-0 transition ${
+            isTimerRunning
+              ? 'bg-emerald-600 text-white timer-pulse'
+              : prog.done
+                ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300'
+                : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-emerald-50 hover:text-emerald-700'
+          }">
+            <span>${isTimerRunning ? '⏸' : '▶'}</span>
+            <span>${fmtNum(prog.minutes || 0)}/${fmtNum(task.target)} ${t('minutesShort')}</span>
+          </button>
+        `;
+        progressBarHtml = `
+          <div class="mt-2.5 h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <div class="h-full rounded-full transition-all duration-300" style="width:${pct}%;background:${prog.done ? '#71954B' : sp.color}"></div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="rounded-2xl bg-white dark:bg-darkcard border border-warmborder dark:border-darkborder p-3.5 shadow-soft transition ${prog.done ? 'opacity-85' : ''}">
+          <div class="flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+              ${task.type === 'check' ? controlHtml : `<span class="w-8 h-8 rounded-xl flex items-center justify-center text-sm shrink-0" style="background:${sp.color}20">${sp.icon}</span>`}
+              <div class="min-w-0 flex-1 cursor-pointer" onclick="openTaskModal('${task.id}')">
+                <div class="text-sm font-semibold truncate ${prog.done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-slate-100'}">
+                  ${escapeHtml(task.title)}
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-medium" style="background:${sp.color}18;color:${sp.color}">
+                    ${task.type === 'check' ? sp.icon + ' ' : ''}${escapeHtml(getSpaceLabel(sp))}
+                  </span>
+                  ${task.subtag ? `<span class="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px]">${escapeHtml(task.subtag)}</span>` : ''}
+                  ${task.topic ? `<span class="text-[10px] font-medium text-slate-600 dark:text-slate-300">• ${escapeHtml(task.topic)}</span>` : ''}
+                  ${task.reminderTime ? `<span class="inline-flex items-center gap-0.5 text-amber-600 dark:text-amber-400">🔔 ${fmtNum(task.reminderTime)}</span>` : ''}
+                </div>
+              </div>
+            </div>
+            ${task.type !== 'check' ? controlHtml : ''}
+          </div>
+          ${progressBarHtml}
+        </div>
+      `;
+    }
+
+    /* ---------------------- تب ۲: اهداف و اسپرینت (Goals) ---------------------- */
+    function renderGoalsTab() {
+      const sprint = computeSprintMetrics();
+      const sDate = state.sprint.startDate;
+      const tDate = state.sprint.targetDate;
+
+      // تولید انتخابگر تاریخ شمسی یا میلادی متناسب با زبان
+      const renderDatePicker = (prefix, isoVal) => {
+        if (state.lang === 'en') {
+          return `<input id="${prefix}_iso" type="date" value="${isoVal}" class="w-full px-3 py-2.5 rounded-xl bg-warmbg dark:bg-darkbg border border-warmborder dark:border-darkborder text-xs font-medium" />`;
+        }
+        const dt = CalendarEngine.parseISO(isoVal);
+        const j = CalendarEngine.toJalaali(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
+        const years = [];
+        for (let y = j.jy - 1; y <= j.jy + 4; y++) years.push(y);
+        const maxD = CalendarEngine.jalaaliMonthLength(j.jy, j.jm);
+        const days = Array.from({ length: maxD }, (_, i) => i + 1);
+
+        return `
+          <div class="grid grid-cols-3 gap-1.5">
+            <select id="${prefix}_jd" class="px-2 py-2.5 rounded-xl bg-warmbg dark:bg-darkbg border border-warmborder dark:border-darkborder text-xs font-medium">
+              ${days.map(d => `<option value="${d}" ${d === j.jd ? 'selected' : ''}>${toFaDigits(d)}</option>`).join('')}
+            </select>
+            <select id="${prefix}_jm" onchange="syncJalaliDays('${prefix}')" class="px-2 py-2.5 rounded-xl bg-warmbg dark:bg-darkbg border border-warmborder dark:border-darkborder text-xs font-medium">
+              ${CalendarEngine.faMonths.map((m, idx) => `<option value="${idx + 1}" ${idx + 1 === j.jm ? 'selected' : ''}>${m}</option>`).join('')}
+            </select>
+            <select id="${prefix}_jy" onchange="syncJalaliDays('${prefix}')" class="px-2 py-2.5 rounded-xl bg-warmbg dark:bg-darkbg border border-warmborder dark:border-darkborder text-xs font-medium">
+              ${years.map(y => `<option value="${y}" ${y === j.jy ? 'selected' : ''}>${toFaDigits(y)}</option>`).join('')}
+            </select>
+          </div>
+        `;
+      };
+
+      return `
+        <section class="rounded-3xl bg-white dark:bg-darkcard border border-warmborder dark:border-darkborder p-4 sm:p-5 shadow-soft space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold flex items-center gap-2"><span>⏳</span> ${t('sprintCardTitle')}</h2>
+            <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400">${fmtNum(sprint.remainingDays)} ${t('daysLeft')}</span>
+          </div>
+
+          <form onsubmit="handleSaveSprint(event)" class="space-y-3.5">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">${t('sprintNameLabel')}</label>
+              <input id="sprintTitleInput" type="text" value="${escapeHtml(state.lang === 'fa' ? state.sprint.titleFa : state.sprint.titleEn)}" class="w-full px-3.5 py-2.5 rounded-xl bg-warmbg dark:bg-darkbg border border-warmborder dark:border-darkborder text-sm focus:outline-none focus:border-emerald-500" required />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">${t('startDateLabel')}</label>
+                ${renderDatePicker('spStart', sDate)}
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">${t('targetDateLabel')}</label>
+                ${renderDatePicker('spTarget', tDate)}
+              </div>
+            </div>
+
+            <!-- کلید اختیاری کردن دو نوار پیشرفت -->
+            <label class="flex items-start justify-between gap-3 p-3.5 rounded-2xl bg-warmbg dark:bg-darkbg border border-warmborder dark:border-darkborder cursor-pointer">
+              <div>
+                <div class="text-xs font-bold text-slate-800 dark:text-slate-100">${t('dualBarToggleTitle')}</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">${t('dualBarToggleDesc')}</div>
+              </div>
+              <input id="sprintGoalModeCheck" type="checkbox" ${state.sprint.goalModeEnabled ? 'checked' : ''} class="mt-1 w-5 h-5 accent-emerald-600 rounded shrink-0" />
+            </label>
+
+            <button type="submit" class="w-full py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs">
+              ${t('saveSprintBtn')}
+            </button>
+          </form>
+        </section>
+
+        <!-- لیست اهداف اسپرینت -->
+        <section class="space-y-3">
+          <div class="flex items-center justify-between px-1">
+            <h2 class="text-sm font-bold">${t('sprintGoalsTitle')}</h2>
+            <button onclick="openGoalModal()" class="px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-xs font-semibold hover:bg-emerald-100 transition">+ ${t('addGoalBtn')}</button>
+          </div>
+
+          ${state.goals.length === 0 ? `
+            <div class="rounded-3xl bg-white dark:bg-darkcard border border-dashed border-slate-300 dark:border-slate-700 p-6 text-center text-xs text-slate-500 dark:text-slate-400">
+              ${t('noGoalsYet')}
+            </div>
+          ` : state.goals.map(g => {
+            const sp = getSpace(g.spaceId);
+            const pct = Math.min(100, Math.round(((g.current || 0) / Math.max(1, g.target || 1)) * 100));
+            return `
+              <div class="rounded-2xl bg-white dark:bg-darkcard border border-warmborder dark:border-darkborder p-4 shadow-soft space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-9 h-9 rounded-xl flex items-center justify-center text-base" style="background:${sp.color}22">${sp.icon}</span>
+                    <div>
+                      <div class="text-sm font-bold">${escapeHtml(g.title)}</div>
+                      <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                        ${fmtNum(g.current)} / ${fmtNum(g.target)} ${escapeHtml(g.unit || '')} (${fmtNum(pct)}%)
+                      </div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <button onclick="stepGoal('${g.id}', -1)" class="w-7 h-7 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold">−</button>
+                    <button onclick="stepGoal('${g.id}', 1)" class="w-7 h-7 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-sm font-bold">+</button>
+                    <button onclick="deleteGoal('${g.id}')" class="w-7 h-7 rounded-xl text-slate-400 hover:text-rose-500 text-xs">✕</button>
+                  </div>
+                </div>
+                <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                  <div class="h-full rounded-full transition-all duration-300" style="width:${pct}%;background:${sp.color}"></div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </section>
+      `;
+    }
+
+    /* ---------------------- تب ۳: حوزه‌ها و دفترچه مسیر (Spaces) ---------------------- */
+    function renderSpacesTab() {
+      return `
+        <section class="space-y-3">
+          <div class="flex items-center justify-between px-1">
+            <h2 class="text-sm font-bold">${t('spacesTitle')}</h2>
+            <button onclick="openSpaceModal()" class="px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-xs font-semibold hover:bg-emerald-100 transition">+ ${t('addSpaceBtn')}</button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            ${state.spaces.map(sp => {
+              const count = state.tasks.filter(tk => !tk.archived && tk.spaceId === sp.id).length;
+              const subs = sp.subtags || [];
+              return `
+                <div class="rounded-2xl bg-white dark:bg-darkcard border border-warmborder dark:border-darkborder p-3.5 shadow-soft flex flex-col justify-between gap-2.5">
+                  <div class="flex items-start justify-between">
+                    <span class="w-10 h-10 rounded-2xl flex items-center justify-center text-xl" style="background:${sp.color}22">${sp.icon}</span>
+                    ${state.spaces.length > 1 ? `<button onclick="deleteSpace('${sp.id}')" class="text-slate-400 hover:text-rose-500 text-xs p-1">✕</button>` : ''}
+                  </div>
+                  <div>
+                    <div class="text-sm font-bold truncate">${escapeHtml(getSpaceLabel(sp))}</div>
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${fmtNum(count)} ${state.lang === 'fa' ? 'روتین فعال' : 'active routines'}</div>
+                  </div>
+                  ${subs.length > 0 ? `
+                    <div class="flex flex-wrap gap-1 pt-1">
+                      ${subs.slice(0, 4).map(st => `<span class="px-1.5 py-0.5 rounded-md text-[10px] bg-warmbg dark:bg-darkbg text-slate-500 dark:text-slate-400">${escapeHtml(getSubtagLabel(st))}</span>`).join('')}
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </section>
+
+        <!-- دفترچه مسیر (کجای کارم؟) -->
+        <section class="rounded-3xl bg-white dark:bg-darkcard border border-warmborder dark:border-darkborder p-4 sm:p-5 shadow-soft space-y-3.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold flex items-center gap-1.5"><span>🧭</span> ${t('journeyTitle')}</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${t('journeySub')}</p>
+            </div>
+            <button onclick="openNoteModal()" class="shrink-0 px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition">+ ${t('addNoteBtn')}</button>
+          </div>
+
+          ${state.journeyNotes.length === 0 ? `
+            <div class="rounded-2xl bg-warmbg dark:bg-darkbg p-5 text-center text-xs text-slate-500 dark:text-slate-400">
+              ${t('noNotesYet')}
+            </div>
+          ` : `
+            <div class="space-y-2.5">
+              ${state.journeyNotes.map(n => {
+                const sp = getSpace(n.spaceId);
+                return `
+                  <div class="rounded-2xl bg-warmbg dark:bg-darkbg/70 p-3.5 border border-warmborder/60 dark:border-darkborder/60 space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-1.5">
+                        <span class="px-2 py-0.5 rounded-lg text-[10px] font-semibold" style="background:${sp.color}20;color:${sp.color}">${sp.icon} ${escapeHtml(getSpaceLabel(sp))}</span>
+                        <span class="text-xs font-bold">${escapeHtml(n.title)}</span>
+                      </div>
+                      <button onclick="deleteNote('${n.id}')" class="text-slate-400 hover:text-rose-500 text-xs">✕</button>
+                    </div>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(n.text)}</p>
+                    <div class="text-[10px] text-slate-400">${CalendarEngine.formatDisplay(n.date, state.lang, false)} ${n.time ? '• ' + fmtNum(n.time) : ''}</div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </section>
+      `;
+    }
+
+    /* ---------------------- تب ۴: گزارش و نقشه حرارتی (Stats) ---------------------- */
+    function renderStatsTab() {
+      return `${renderHeatmapCard()}${renderDonutCard()}${renderTopicBreakdownCard()}${renderWeeklyReviewCard()}`;
+    }
+
+    function renderHeatmapCard() {
+      const todayISO = CalendarEngine.toISO(new Date());
+      const todayDate = CalendarEngine.parseISO(todayISO);
+      // محاسبه ابتدای هفته (شنبه در فارسی، دوشنبه در انگلیسی) برای تراز دقیق ۱۲ هفته اخیر
+      const dayOfWeek = todayDate.getDay(); // 0=Sun..6=Sat
+      const offsetFromWeekStart = state.lang === 'fa' ? ((dayOfWeek + 1) % 7) : ((dayOfWeek + 6) % 7);
+      const totalWeeks = 12;
+      const startISO = CalendarEngine.addDaysISO(todayISO, -(offsetFromWeekStart + (totalWeeks - 1) * 7));
+
+      // فیلترهای هدفمند نقشه حرارتی: همه + ۳ حوزه کلیدی (مطالعه، زبان، ورزش)
+      const focusedIds = ['sp_study', 'sp_english', 'sp_sport'];
+      const heatmapTabs = [
+        { id: 'all', label: t('heatmapAll'), icon: '✨', color: '#71954B' },
+        ...focusedIds
+          .map(id => state.spaces.find(s => s.id === id))
+          .filter(Boolean)
+          .map(sp => ({ id: sp.id, label: getSpaceLabel(sp), icon: sp.icon, color: sp.color }))
+      ];
+
+      if (!heatmapTabs.some(tb => tb.id === uiState.heatmapFilter)) {
+        uiState.heatmapFilter = 'all';
+      }
+      const activeFilter = uiState.heatmapFilter;
+      const isBinarySport = activeFilter === 'sp_sport';
+      const isTimeThermal = activeFilter === 'sp_study' || activeFilter === 'sp_english';
+
+      const weeks = [];
+      let totalActiveDays = 0;
+      let totalMinutes12w = 0;
+
+      for (let w = 0; w < totalWeeks; w++) {
+        const col = [];
+        for (let d = 0; d < 7; d++) {
+          const iso = CalendarEngine.addDaysISO(startISO, w * 7 + d);
+          const isFuture = CalendarEngine.diffDaysISO(todayISO, iso) > 0;
+          const summary = isFuture ? null : computeHeatmapCell(iso, activeFilter);
+          if (summary && summary.done) totalActiveDays += 1;
+          if (summary) totalMinutes12w += (summary.totalMinutes || 0);
+          col.push({ iso, isFuture, summary });
+        }
+        weeks.push(col);
+      }
+
+      // طیف رنگی هماهنگ با هر دسته‌بندی
+      const studyScale = [
+        'bg-slate-100 dark:bg-slate-800/80',
+        'bg-[#DCE6F2] dark:bg-[#233345]',
+        'bg-[#AFC6E0] dark:bg-[#344E6B]',
+        'bg-[#6E8FB5] dark:bg-[#5378A3]',
+        'bg-[#46678E] dark:bg-[#7FA4CE]'
+      ];
+      const englishScale = [
+        'bg-slate-100 dark:bg-slate-800/80',
+        'bg-[#E7E3F3] dark:bg-[#2D2842]',
+        'bg-[#C4BBE0] dark:bg-[#463D69]',
+        'bg-[#8C80B8] dark:bg-[#7366A6]',
+        'bg-[#625594] dark:bg-[#A498D1]'
+      ];
+      const allScale = [
+        'bg-slate-100 dark:bg-slate-800/80',
+        'bg-emerald-200 dark:bg-emerald-900/70',
+        'bg-emerald-300 dark:bg-emerald-700',
+        'bg-emerald-500 dark:bg-emerald-500',
+        'bg-emerald-700 dark:bg-emerald-400'
+      ];
+
+      const getActiveScale = () => {
+        if (activeFilter === 'sp_study') return studyScale;
+        if (activeFilter === 'sp_english') return englishScale;
+        return allScale;
+      };
+
+      const levelColorClass = (cell) => {
+        if (cell.isFuture) return 'bg-transparent border border-dashed border-slate-200 dark:border-slate-800 pointer-events-none';
+        if (isBinarySport) {
+          if (cell.summary.done) return 'bg-emerald-500 dark:bg-emerald-500 text-white';
+          if (cell.summary.restDay) return 'bg-sky-200 dark:bg-sky-800/80';
+          return 'bg-slate-100 dark:bg-slate-800/80';
+        }
+        if (activeFilter === 'all' && cell.summary.restDay) return 'bg-sky-300 dark:bg-sky-700';
+        const scale = getActiveScale();
+        return scale[cell.summary.level] || scale[0];
+      };
+
+      // خط آمار خلاصه اختصاصی هر دسته‌بندی در ۱۲ هفته اخیر
+      const avgPerWeek = (totalActiveDays / totalWeeks).toFixed(1).replace(/\.0$/, '');
+      let statSummaryHtml = '';
+      if (activeFilter === 'sp_study') {
+        statSummaryHtml = `
+          <span>📚 <strong>${fmtNum(totalActiveDays)}</strong> ${t('heatmapStudyDays')}</span>
+          <span class="text-slate-300 dark:text-slate-600">•</span>
+          <span>${t('heatmapTotalTime')}: <strong class="text-[#46678E] dark:text-[#9AB9DC]">${formatHoursMinutes(totalMinutes12w)}</strong></span>
+        `;
+      } else if (activeFilter === 'sp_english') {
+        statSummaryHtml = `
+          <span>🎧 <strong>${fmtNum(totalActiveDays)}</strong> ${t('heatmapEnglishDays')}</span>
+          <span class="text-slate-300 dark:text-slate-600">•</span>
+          <span>${t('heatmapTotalTime')}: <strong class="text-[#625594] dark:text-[#B9AFE0]">${formatHoursMinutes(totalMinutes12w)}</strong></span>
+        `;
+      } else if (activeFilter === 'sp_sport') {
+        statSummaryHtml = `
+          <span>🌿 <strong>${fmtNum(totalActiveDays)}</strong> ${t('heatmapSportDays')}</span>
+          <span class="text-slate-300 dark:text-slate-600">•</span>
+          <span>${t('heatmapAvgWeek')}: <strong class="text-emerald-700 dark:text-emerald-400">${fmtNum(avgPerWeek)}</strong> ${t('heatmapPerWeek')}</span>
+          ${totalMinutes12w > 0 ? `<span class="text-slate-300 dark:text-slate-600">•</span><span>${formatHoursMinutes(totalMinutes12w)}</span>` : ''}
+        `;
+      } else {
+        statSummaryHtml = `
+          <span>✨ <strong>${fmtNum(totalActiveDays)}</strong> ${t('heatmapActiveDays')}</span>
+          <span class="text-slate-300 dark:text-slate-600">•</span>
+          <span>${t('heatmapTotalTime')}: <strong class="text-emerald-700 dark:text-emerald-400">${formatHoursMinutes(totalMinutes12w)}</strong></span>
+        `;
+      }
+
+      // راهنمای رنگ‌ها متناسب با حالت باینری ورزش یا طیف زمانی مطالعه/زبان
+      const activeScale = getActiveScale();
+      let legendHtml = '';
+      if (isBinarySport) {
+        legendHtml = `
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+            <div class="flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded bg-sky-200 dark:bg-sky-800/80 inline-block"></span>
+              <span>${t('restLegend')}</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="inline-flex items-center gap-1">
+                <span class="w-3 h-3 rounded bg-slate-100 dark:bg-slate-800 inline-block"></span>
+                <span>${t('heatmapNotDone')}</span>
+              </span>
+              <span class="inline-flex items-center gap-1">
+                <span class="w-3.5 h-3.5 rounded bg-emerald-500 text-white inline-flex items-center justify-center">
+                  <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                </span>
+                <span class="font-medium text-emerald-700 dark:text-emerald-400">${t('heatmapDone')}</span>
+              </span>
+            </div>
+          </div>
+        `;
+      } else if (isTimeThermal) {
+        const timeLabels = state.lang === 'fa'
+          ? ['۰', '≤۳۰د', '۱س', '۲س', '+۲س']
+          : ['0', '≤30m', '1h', '2h', '2h+'];
+        legendHtml = `
+          <div class="flex flex-wrap items-center justify-end gap-2 text-[10px] text-slate-500 dark:text-slate-400">
+            ${activeScale.map((cls, idx) => `
+              <span class="inline-flex items-center gap-1">
+                <span class="w-3 h-3 rounded ${cls} inline-block"></span>
+                <span>${timeLabels[idx]}</span>
+              </span>
+            `).join('')}
+          </div>
+        `;
+      } else {
+        legendHtml = `
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+            <div class="flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded bg-sky-300 dark:bg-sky-700 inline-block"></span>
+              <span>${t('restLegend')}</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <span>${t('less')}</span>
+              ${activeScale.map(cls => `<span class="w-3 h-3 rounded ${cls} inline-block"></span>`).join('')}
+              <span>${t('more')}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      const selISO = state.selectedHeatmapDate || todayISO;
+      const selSummary = computeHeatmapCell(selISO, activeFilter);
+      const wdLabels = I18N[state.lang].weekDaysShort;
+
+      return `
+        <section class="rounded-3xl bg-white dark:bg-darkcard border border-warmborder dark:border-darkborder p-4 sm:p-5 shadow-soft space-y-3.5">
+          <h2 class="text-sm font-bold flex items-center gap-1.5"><span>🗓️</span> ${t('heatmapTitle')}</h2>
+
+          <!-- فیلتر دسته‌بندی‌های منتخب نقشه حرارتی -->
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            ${heatmapTabs.map(tb => {
+              const isAct = tb.id === activeFilter;
+              return `
+                <button type="button" onclick="setHeatmapFilter('${tb.id}')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition border ${
+                  isAct
+                    ? 'text-white border-transparent shadow-xs'
+                    : 'bg-warmbg dark:bg-darkbg border-warmborder dark:border-darkborder text-slate-600 dark:text-slate-300 hover:border-emerald-400'
+                }" style="${isAct ? `background:${tb.color}` : ''}">
+                  <span>${tb.icon}</span>
+                  <span>${escapeHtml(tb.label)}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- یک خط آمار خلاصه اختصاصی دسته‌بندی انتخاب‌شده -->
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-1 px-3 py-2 rounded-2xl bg-warmbg dark:bg-darkbg/70 border border-warmborder/70 dark:border-darkborder/70 text-xs text-slate-700 dark:text-slate-200">
+            ${statSummaryHtml}
+          </div>
+
+          <div class="overflow-x-auto no-scrollbar pb-1">
+            <div class="inline-flex items-start gap-1.5 min-w-full justify-center">
+              <div class="grid grid-rows-7 gap-1.5 text-[10px] text-slate-400 pe-1 pt-0.5">
+                ${wdLabels.map(lbl => `<span class="h-4 sm:h-[18px] flex items-center justify-center">${lbl}</span>`).join('')}
+              </div>
+              <div class="flex gap-1.5">
+                ${weeks.map(col => `
+                  <div class="grid grid-rows-7 gap-1.5">
+                    ${col.map(cell => {
+                      const isSelected = cell.iso === selISO;
+                      const showCheck = !cell.isFuture && isBinarySport && cell.summary.done;
+                      return `
+                        <button type="button" onclick="selectHeatmapDay('${cell.iso}')" title="${CalendarEngine.formatDisplay(cell.iso, state.lang, false)}${!cell.isFuture && cell.summary.totalMinutes > 0 ? ' • ' + formatHoursMinutes(cell.summary.totalMinutes) : ''}"
+                          class="w-4 h-4 sm:w-[18px] sm:h-[18px] rounded-[5px] inline-flex items-center justify-center transition ${levelColorClass(cell)} ${
+                            isSelected ? 'ring-2 ring-slate-900 dark:ring-white ring-offset-1 ring-offset-white dark:ring-offset-darkcard scale-110' : 'hover:opacity-80'
+                          }">
+                          ${showCheck ? '<svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- راهنمای رنگ‌های نقشه حرارتی -->
+          ${legendHtml}
+
+          <!-- خلاصه روز انتخاب‌شده در نقشه حرارتی -->
+          <div class="rounded-2xl bg-warmbg dark:bg-darkbg/70 border border-warmborder dark:border-darkborder p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-xs font-bold text-slate-800 dark:text-slate-100">
+                ${CalendarEngine.formatDisplay(selISO, state.lang, true)}
+              </div>
+              <div class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                ${selSummary.restDay
+                  ? `☕ ${t('restLegend')}`
+                  : (isBinarySport
+                      ? (selSummary.done ? `✓ ${t('heatmapDone')}${selSummary.totalMinutes > 0 ? ' • ' + formatHoursMinutes(selSummary.totalMinutes) : ''}` : t('heatmapNotDone'))
+                      : formatHoursMinutes(selSummary.totalMinutes))
+                }
+              </div>
+            </div>
+            ${selSummary.items.length === 0 ? `
+              <div class="text-xs text-slate-400">${selSummary.restDay ? t('restDayActive') : (activeFilter === 'all' ? t('noActivityDay') : t('heatmapNoCategoryActivity'))}</div>
+            ` : `
+              <div class="space-y-1.5">
+                ${selSummary.items.map(it => {
+                  const sp = getSpace(it.spaceId);
+                  return `
+                    <div class="flex items-center justify-between gap-2 text-xs">
+                      <div class="flex items-center gap-1.5 min-w-0">
+                        <span>${sp.icon}</span>
+                        <span class="truncate text-slate-700 dark:text-slate-200">${escapeHtml(it.title)}</span>
+                        ${it.subtag ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] shrink-0" style="background:${sp.color}18;color:${sp.color}">${escapeHtml(it.subtag)}</span>` : ''}
+                      </div>
+                      <span class="shrink-0 text-[11px] text-slate-400">
+                        ${it.minutes > 0 ? `${fmtNum(it.minutes)} ${t('minutesShort')}` : (it.value > 0 ? `${fmtNum(it.value)} ${escapeHtml(it.unit)}` : '✓')}
+                      </span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderDonutCard() {
+      const { entries, total } = computeDistribution(state.selectedStatsRange, state.selectedStatsMode);
+      const radius = 56;
+      const circumference = 2 * Math.PI * radius;
+      let offset = 0;
+
+      const slices = entries.map(e => {
+        const pct = total > 0 ? e.value / total : 0;
+        const dash = pct * circumference;
+        const sliceHtml = `
+          <circle cx="72" cy="72" r="${radius}" fill="none" stroke="${e.space.color}" stroke-width="18"
+            stroke-dasharray="${dash} ${circumference - dash}" stroke-dashoffset="${-offset}"
+            stroke-linecap="butt" />
+        `;
+        offset += dash;
+        return sliceHtml;
+      }).join('');
+
+      return `
+        <section class="rounded-3xl bg-white dark:bg-darkcard border border-warmborder dark:border-darkborder p-4 sm:p-5 shadow-soft space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-bold flex items-center gap-1.5"><span>📊</span> ${t('donutTitle')}</h2>
+            <div class="flex items-center gap-1 bg-warmbg dark:bg-darkbg p-1 rounded-xl border border-warmborder dark:border-darkborder text-[11px]">
+              ${[
+                { v: 1, label: t('rangeToday') },
+                { v: 7, label: t('range7') },
+                { v: 30, label: t('range30') }
+              ].map(r => `
+                <button onclick="setStatsRange(${r.v})" class="px-2.5 py-1 rounded-lg font-semibold transition ${
+                  state.selectedStatsRange === r.v
+                    ? 'bg-white dark:bg-darkcard text-emerald-700 dark:text-emerald-300 shadow-xs'
+                    : 'text-slate-500 dark:text-slate-400'
+                }">${r.label}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 text-[11px]">
+            <button onclick="setStatsMode('minutes')" class="px-3 py-1 rounded-xl font-semibold transition ${
+              state.selectedStatsMode === 'minutes'
+                ? 'bg-emerald-600 text-white'
+                : 'bg-warmbg dark:bg-darkbg text-slate-500 dark:text-slate-400'
+            }">${t('modeMinutes')}</button>
+            <button onclick="setStatsMode('count')" class="px-3 py-1 rounded-xl font-semibold transition ${
+              state.selectedStatsMode === 'count'
+                ? 'bg-emerald-600 text-white'
+                : 'bg-warmbg dark:bg-darkbg text-slate-500 dark:text-slate-400'
+            }">${t('modeCount')}</button>
+          </div>
+
+          ${total === 0 ? `
+            <div class="py-6 text-center text-xs text-slate-400">${t('noActivityDay')}</div>
+          ` : `
+            <div class="flex flex-col sm:flex-row items-center gap-5">
+              <div class="relative w-36 h-36 shrink-0">
+                <svg class="w-36 h-36 -rotate-90" viewBox="0 0 144 144">
+                  <circle cx="72" cy="72" r="${radius}" fill="none" class="stroke-slate-100 dark:stroke-slate-800" stroke-width="18" />
+                  ${slices}
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                  <span class="text-xl font-bold text-slate-900 dark:text-white">${fmtNum(total)}</span>
+                  <span class="text-[10px] text-slate-500 dark:text-slate-400">${state.selectedStatsMode === 'minutes' ? t('minutesShort') : t('sessionsLabel')}</span>
+                </div>
+              </div>
+              <div class="flex-1 w-full space-y-2.5">
+                ${entries.map(e => {
+                  const pct = Math.round((e.value / total) * 100);
+                  return `
+                    <div class="flex items-center justify-between gap-2 text-xs">
+                      <div class="flex items-center gap-2 min-w-0">
+                        <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${e.space.color}"></span>
+                        <span class="truncate font-medium text-slate-700 dark:text-slate-200">${e.space.icon} ${escapeHtml(getSpaceLabel(e.space))}</span>
+                      </div>
+                      <div class="shrink-0 font-semibold text-slate-600 dark:text-slate-300">
+                        ${fmtNum(e.value)} ${state.selectedStatsMode === 'minutes' ? t('minutesShort') : ''} <span class="text-slate-400">(${fmtNum(pct)}%)</span>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `}
+        </section>
+      `;
+    }
+
+    function renderTopicBreakdownCard() {
+      const items = computeTopicBreakdown(state.selectedStatsRange, uiState.statsTopicSpace);
+      const maxVal = items.length > 0 ? Math.max(...items.map(i => i.minutes || i.count || 1)) : 1;
+
+      return `
+        <section class="rounded-3xl bg-white dark:bg-darkcard border border-warmborder dark:border-darkborder p-4 sm:p-5 shadow-soft space-y-3.5">
+          <div>
+            <h2 class="text-sm font-bold flex items-center gap-1.5"><span>📖</span> ${t('topicStatsTitle')}</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${t('topicStatsSub')}</p>
+          </div>
+
+          <!-- فیلتر حوزه برای گزارش تفکیکی -->
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            <button onclick="setStatsTopicSpace('all')" class="shrink-0 px-3 py-1 rounded-xl text-[11px] font-semibold transition ${
+              uiState.statsTopicSpace === 'all'
+                ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900'
+                : 'bg-warmbg dark:bg-darkbg text-slate-500 dark:text-slate-400'
+            }">${t('allSpaces')}</button>
+            ${state.spaces.map(sp => `
+              <button onclick="setStatsTopicSpace('${sp.id}')" class="shrink-0 px-2.5 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1 transition ${
+                uiState.statsTopicSpace === sp.id
+                  ? 'text-white'
+                  : 'bg-warmbg dark:bg-darkbg text-slate-500 dark:text-slate-400'
+              }" style="${uiState.statsTopicSpace === sp.id ? `background:${sp.color}` : ''}">
+                <span>${sp.icon}</span>
+                <span>${escapeHtml(getSpaceLabel(sp))}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          ${items.length === 0 ? `
+            <div class="py-5 text-center text-xs text-slate-400">${t('topicStatsEmpty')}</div>
+          ` : `
+            <div class="space-y-3 pt-1">
+              ${items.slice(0, 10).map(item => {
+                const sp = getSpace(item.spaceId);
+                const barPct = Math.max(8, Math.round(((item.minutes || item.count) / maxVal) * 100));
+                return `
+                  <div class="space-y-1.5">
+                    <div class="flex items-center justify-between gap-2 text-xs">
+                      <div class="flex items-center gap-1.5 min-w-0">
+                        <span>${sp.icon}</span>
+                        <span class="font-bold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(item.label)}</span>
+                        ${item.subtag ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] shrink-0" style="background:${sp.color}18;color:${sp.color}">${escapeHtml(item.subtag)}</span>` : ''}
+                      </div>
+                      <div class="shrink-0 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                        ${item.minutes > 0 ? `${fmtNum(item.minutes)} ${t('minutesShort')} • ` : ''}${fmtNum(item.count)} ${t('sessionsLabel')}
+                      </div>
+                    </div>
+                    <div class="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                      <div class="h-full rounded-full transition-all duration-300" style="width:${barPct}%;background:${sp.color}"></div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </section>
+      `;
+    }
+
+    function renderWeeklyReviewCard() {
+      const todayISO = CalendarEngine.toISO(new Date());
+      let activeDays = 0;
+      let totalMins = 0;
+      let totalDone = 0;
+      let totalWins = 0;
+
+      for (let i = 0; i < 7; i++) {
+        const iso = CalendarEngine.addDaysISO(todayISO, -i);
+        const s = computeDaySummary(iso);
+        if (s.level > 0 || s.restDay) activeDays++;
+        totalMins += s.totalMinutes;
+        totalDone += s.doneTasks;
+        totalWins += s.winsCount;
+      }
+
+      return `
+        <section class="rounded-3xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white p-5 shadow-soft space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold flex items-center gap-1.5"><span>🌟</span> ${t('weeklyReviewTitle')}</h2>
+            <button onclick="copyWeeklyReview(${activeDays}, ${totalMins}, ${totalDone}, ${totalWins})" class="px-3 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-[11px] font-semibold transition">${t('copyReviewBtn')}</button>
+          </div>
+          <div class="grid grid-cols-3 gap-2.5 text-center">
+            <div class="rounded-2xl bg-white/10 p-3">
+              <div class="text-xl font-bold">${fmtNum(activeDays)}/۷</div>
+              <div class="text-[11px] text-emerald-100 mt-0.5">${t('activeDays')}</div>
+            </div>
+            <div class="rounded-2xl bg-white/10 p-3">
+              <div class="text-xl font-bold">${fmtNum(totalMins)}</div>
+              <div class="text-[11px] text-emerald-100 mt-0.5">${t('focusedTime')} (${t('minutesShort')})</div>
+            </div>
+            <div class="rounded-2xl bg-white/10 p-3">
+              <div class="text-xl font-bold">${fmtNum(totalDone + totalWins)}</div>
+              <div class="text-[11px] text-emerald-100 mt-0.5">${t('totalWins')}</div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    /*************************************************************************
+     * ۸. مودال‌ها (افزودن/ویرایش کار، هدف، حوزه، یادداشت مسیر، تنظیمات)
+     *************************************************************************/
+    function openModal(html) {
+      const root = document.getElementById('modalRoot');
+      root.innerHTML = `
+        <div class="animate-fade-up w-full sm:max-w-md bg-white dark:bg-darkcard rounded-t-3xl sm:rounded-3xl border border-warmborder dark:border-darkborder p-5 max-h-[88vh] overflow-y-auto shadow-2xl">
+          ${html}
+        </div>
+      `;
+      root.classList.remove('hidden');
+      root.onclick = (e) => { if (e.target === root) closeModal(); };
+    }
+
+    window.closeModal = function() {
+      const root = document.getElementById('modalRoot');
+      root.classList.add('hidden');
+      root.innerHTML = '';
+    };
+
+    window.openTaskModal = function(taskId = null) {
+      const task = taskId ? state.tasks.find(x => x.id === taskId) : null;
+      const type = task ? task.type : 'check';
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-base font-bold">${task ? t('modalEditTask') : t('modalNewTask')}</h3>
+          <button onclick="closeModal()" class="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400">✕</button>
+        </div>
+        <form onsubmit="handleSaveTask(event, '${task ? task.id : ''}')" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">${t('taskTitleLabel')}</label>
+            <input id="mTaskTitle" type="text" value="${task ? escapeHtml(task.title) : ''}" required class="w-full px-3.5 py-2.5 rounded-xl bg-warmbg dark:bg-darkbg border border-warmborder dark:border-darkborder text-sm focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-medium text-slate-500 mb-1">${t('taskSpaceLabel')}</label>
+              <select id="mTaskSpace" class="w-full px-3 py-2.5 rounded-xl bg-warmbg dark:bg-darkbg border border-warmborder dark:border-darkborder text-xs">
+                ${state.spaces.map(sp => `<option value="${sp.id}" ${task && task.spaceId === sp.id ? 'selected' : ''}>${sp.icon} ${escapeHtml(getSpaceLabel(sp))}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-500 mb-1">${t('taskTypeLabel')}</label>
+              <select id="mTaskType" onchange="toggleTaskTargetFields()" class="w-full px-3 py-2.5 rounded-xl bg-warmbg dark:bg-darkbg border border-warmborder dark:border-darkborder text-xs">
+                <option value="check" ${type === 'check' ? 'selected' : ''}>${t('typeCheck')}</option>
+                <option value="numeric" ${type === 'numeric' ? 'selected' : ''}>${t('typeNumeric')}</option>
+                <option value="timer" ${type === 'timer' ? 'selected' : ''}>${t('typeTimer')}</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-medium text-slate-500 mb-1">${state.lang === 'fa' ? 'زیربخش (اختیاری)' : 'Sub-category (opt)'}</label>
+              <input id="mTaskSubtag" type="text" value="${task ? escapeHtml(task.subtag || '') : ''}" placeholder="${state.lang === 'fa' ? 'مثلاً Listening یا تخصصی' : 'e.g. Listening'}" class="w-full px-3 py-2 rounded-xl bg-warmbg dark:bg-darkbg border border-warmborder dark:border-darkborder text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-500 mb-1">${state.lang === 'fa' ? 'کتاب / درس (اختیاری)' : 'Book / Course (opt)'}</label>
+              <input id="mTaskTopic" type="text" value="${task ? escapeHtml(task.topic || '') : ''}" placeholder="${state.lang === 'fa' ? 'برای آمار تفکیکی' : 'For stats breakdown'}" class="w-full px-3 py-2 rounded-xl bg-warmbg dark:bg-darkbg border border-warmborder dark:border-darkborder text-xs" />
+            </div>
+          </div>
+
+          <div id="mTargetRow" class="grid grid-cols-2 gap-2.5 ${type === 'check' ? 'hidden' : ''}">
+            <div>
+              <label class="block text-xs font-medium text-slate-500 mb-1">${t('targetLabel')}</label>
+              <input id="mTaskTarget" type="number" min="1" value="${task ? (task.target || 1) : (type === 'timer' ? 30 : 8)}" class="w-full px-3 py-2 rounded-xl bg-warmbg dark:bg-darkbg border border-warmborder dark:border-darkborder text-xs" />
+            </div>
+            <div id="mUnitCol" class="${type === 'timer' ? 'hidden' : ''}">
+              <label class="block text-xs font-medium text-slate-500 mb-1">${t('unitLabel')}</label>
+              <input id="mTaskUnit" type="text" value="${task ? escapeHtml(task.unit || '') : ''}" placeholder="${state.lang === 'fa' ? 'صفحه، لیوان...' : 'pages, glasses...'}" class="w-full px-3 py-2 rounded-xl bg-warmbg dark:bg-darkbg border border-warmborder dark:border-darkborder text-xs" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-medium text-slate-500 mb-1">${t('repeatLabel')}</label>
+              <select id="mTaskRepeat" class="w-full px-3 py-2.5 rounded-xl bg-warmbg dark:bg-darkbg border border-warmborder dark:border-darkborder text-xs">
+                <option value="once" ${!task || task.repeat === 'once' ? 'selected' : ''}>${t('repOnce')}</option>
+                <option value="daily" ${task && task.repeat === 'daily' ? 'selected' : ''}>${t('repDaily')}</option>
+                <option value="even" ${task && task.repeat === 'even' ? 'selected' : ''}>${t('repEven')}</option>
+                <option value="odd" ${task && task.repeat === 'odd' ? 'selected' : ''}>${t('repOdd')}</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-500 mb-1">${t('reminderTimeLabel')}</label>
+              <input id="mTaskReminder" type="time" value="${task ? escapeHtml(task.reminderTime || '') : ''}" class="w-full px-3 py-2 rounded-xl bg-warmbg dark:bg-darkbg border border-warmborder dark:border-darkborder text-xs" />
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 pt-2">
+            ${task ? `<button type="button" onclick="deleteTask('${task.id}')" class="px-3.5 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 text-xs font-semibold">${t('deleteBtn')}</button>` : ''}
+            <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">${t('cancelBtn')}</button>
+            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold">${t('saveBtn')}</button>
+          </div>
+        </form>
+      `);
+    };
+
+    window.toggleTaskTargetFields = function() {
+      const type = document.getElementById('mTaskType')?.value || 'check';
+      const targetRow = document.getElementById('mTargetRow');
+      const unitCol = document.getElementById('mUnitCol');
+      if (targetRow) targetRow.classList.toggle('hidden', type === 'check');
+      if (unitCol) unitCol.classList.toggle('hidden', type !== 'numeric');
+    };
+
+    window.openGoalModal = function() {
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-base font-bold">${t('addGoalBtn')}</h3>
+          <button onclick="closeModal()" class="p-1.5 text-slate-400">✕</button>
+        </div>
+        <form onsubmit="handleSaveGoal(event)" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">${state.lang === 'fa' ? 'عنوان هدف' : 'Goal Title'}</label>
+            <input id="mGoalTitle" type="text" required placeholder="${state.lang === 'fa' ? 'مثلاً: مطالعه ۳ کتاب، ۲۰ ساعت زبان...' : 'e.g. Read 3 books, 20h English...'}" class="w-full px-3.5 py-2.5 rounded-xl bg-warmbg dark:bg-darkbg border border-warmborder dark:border-darkborder text-sm focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">${t('taskSpaceLabel')}</label>
+            <select id="mGoalSpace" class="w-full px-3 py-2.5 rounded-xl bg-warmbg dark:bg-darkbg border border-warmborder dark:border-darkborder text-xs">
+              ${state.spaces.map(sp => `<option value="${sp.id}">${sp.icon} ${escapeHtml(getSpaceLabel(sp))}</option>`).join('')}
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-medium text-slate-500 mb-1">${t('targetLabel')}</label>
+              <input id="mGoalTarget" type="number" min="1" value="10" required class="w-full px-3 py-2.5 rounded-xl bg-warmbg dark:bg-darkbg border border-warmborder dark:border-darkborder text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-500 mb-1">${t('unitLabel')}</label>
+              <input id="mGoalUnit" type="text" value="${state.lang === 'fa' ? 'فصل' : 'chapters'}" class="w-full px-3 py-2.5 rounded-xl bg-warmbg dark:bg-darkbg border border-warmborder dark:border-darkborder text-xs" />
+            </div>
+          </div>
+          <div class="flex items-center gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">${t('cancelBtn')}</button>
+            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold">${t('saveBtn')}</button>
+          </div>
+        </form>
+      `);
+    };
+
+    window.openSpaceModal = function() {
+      const colors = ['#71954B', '#6E8FB5', '#8C80B8', '#D48A73', '#D8A85A', '#C98A9B', '#6B9A93', '#7B88B8'];
+      const icons = ['🏡', '📚', '💻', '🌿', '🥗', '🎨', '🎓', '💼', '🧘', '✍️'];
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-base font-bold">${t('addSpaceBtn')}</h3>
+          <button onclick="closeModal()" class="p-1.5 text-slate-400">✕</button>
+        </div>
+        <form onsubmit="handleSaveSpace(event)" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">${state.lang === 'fa' ? 'نام حوزه' : 'Space Name'}</label>
+            <input id="mSpaceName" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-warmbg dark:bg-darkbg border border-warmborder dark:border-darkborder text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">${state.lang === 'fa' ? 'زیربخش‌ها (اختیاری، با ویرگول جدا کنید)' : 'Sub-categories (optional, comma-separated)'}</label>
+            <input id="mSpaceSubtags" type="text" placeholder="${state.lang === 'fa' ? 'مثلاً: پروژه، مقاله، نرم‌افزار' : 'e.g. Project, Paper, Skill'}" class="w-full px-3.5 py-2 rounded-xl bg-warmbg dark:bg-darkbg border border-warmborder dark:border-darkborder text-xs" />
+          </div>
+          <label class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+            <input id="mSpaceTopicToggle" type="checkbox" class="w-4 h-4 accent-emerald-600 rounded" />
+            <span>${state.lang === 'fa' ? 'دارای فیلد نام کتاب، درس یا موضوع برای آمار تفکیکی' : 'Enable Book/Course/Topic field for detailed stats'}</span>
+          </label>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1.5">${state.lang === 'fa' ? 'آیکون' : 'Icon'}</label>
+            <div class="flex flex-wrap gap-2">
+              ${icons.map((ic, idx) => `
+                <label class="cursor-pointer">
+                  <input type="radio" name="mSpaceIcon" value="${ic}" ${idx === 0 ? 'checked' : ''} class="peer hidden" />
+                  <span class="w-9 h-9 rounded-xl bg-warmbg dark:bg-darkbg border border-warmborder dark:border-darkborder flex items-center justify-center text-base peer-checked:border-emerald-500 peer-checked:bg-emerald-50 dark:peer-checked:bg-emerald-950/60 transition">${ic}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1.5">${state.lang === 'fa' ? 'رنگ' : 'Color'}</label>
+            <div class="flex flex-wrap gap-2">
+              ${colors.map((c, idx) => `
+                <label class="cursor-pointer">
+                  <input type="radio" name="mSpaceColor" value="${c}" ${idx === 0 ? 'checked' : ''} class="peer hidden" />
+                  <span class="w-7 h-7 rounded-full block peer-checked:ring-2 ring-offset-2 ring-slate-800 dark:ring-white" style="background:${c}"></span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+          <div class="flex items-center gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">${t('cancelBtn')}</button>
+            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold">${t('saveBtn')}</button>
+          </div>
+        </form>
+      `);
+    };
+
+    window.openNoteModal = function() {
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-base font-bold">${t('addNoteBtn')}</h3>
+          <button onclick="closeModal()" class="p-1.5 text-slate-400">✕</button>
+        </div>
+        <form onsubmit="handleSaveNote(event)" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">${t('taskSpaceLabel')}</label>
+            <select id="mNoteSpace" class="w-full px-3 py-2.5 rounded-xl bg-warmbg dark:bg-darkbg border border-warmborder dark:border-darkborder text-xs">
+              ${state.spaces.map(sp => `<option value="${sp.id}">${sp.icon} ${escapeHtml(getSpaceLabel(sp))}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">${state.lang === 'fa' ? 'عنوان کتاب، پروژه یا مهارت' : 'Book, Project or Skill'}</label>
+            <input id="mNoteTitle" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-warmbg dark:bg-darkbg border border-warmborder dark:border-darkborder text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">${state.lang === 'fa' ? 'تا کجا پیش رفتی؟' : 'Where did you leave off?'}</label>
+            <textarea id="mNoteText" rows="3" required class="w-full px-3.5 py-2.5 rounded-xl bg-warmbg dark:bg-darkbg border border-warmborder dark:border-darkborder text-sm"></textarea>
+          </div>
+          <div class="flex items-center gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">${t('cancelBtn')}</button>
+            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold">${t('saveBtn')}</button>
+          </div>
+        </form>
+      `);
+    };
+
+    window.openSettingsModal = function() {
+      const notifState = !('Notification' in window) ? t('notifUnsupported')
+        : Notification.permission === 'granted' ? t('notifGranted')
+        : Notification.permission === 'denied' ? t('notifDenied') : '';
+
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-base font-bold">⚙️ ${t('settingsTitle')}</h3>
+          <button onclick="closeModal()" class="p-1.5 text-slate-400">✕</button>
+        </div>
+
+        <div class="space-y-4">
+          <!-- پروفایل شخصی (ویرایش نام نمایشی) -->
+          <form onsubmit="handleUpdateUserName(event)" class="space-y-2">
+            <div class="text-xs font-bold text-slate-700 dark:text-slate-200">🌿 ${t('profileSectionTitle')}</div>
+            <div class="flex items-center gap-2">
+              <input id="settingsUserNameInput" type="text" maxlength="32" value="${escapeHtml(state.userName || '')}" placeholder="${t('welcomeNamePlaceholder')}" required
+                class="flex-1 px-3 py-2 rounded-xl bg-warmbg dark:bg-darkbg border border-warmborder dark:border-darkborder text-xs font-medium focus:outline-none focus:border-emerald-500" />
+              <button type="submit" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">${t('saveNameBtn')}</button>
+            </div>
+          </form>
+
+          <!-- نصب اپلیکیشن روی صفحه اصلی گوشی -->
+          <div class="space-y-2 pt-3 border-t border-warmborder dark:border-darkborder">
+            <div class="text-xs font-bold text-slate-700 dark:text-slate-200">📲 ${t('installAppTitle')}</div>
+            ${isRunningStandalone() ? `
+              <div class="px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
+                ${t('installAppInstalled')}
+              </div>
+            ` : `
+              ${deferredInstallPrompt ? `
+                <button onclick="triggerNativeInstall()" class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs">
+                  ${t('installAppBtn')}
+                </button>
+              ` : `
+                <div class="p-3 rounded-xl bg-warmbg dark:bg-darkbg border border-warmborder dark:border-darkborder text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                  ${isIOSDevice() ? t('installAppIosHint') : t('installAppAndroidHint')}
+                </div>
+              `}
+            `}
+          </div>
+
+          <!-- بازگردانی دسته‌بندی‌های پیش‌فرض -->
+          <div class="space-y-2 pt-3 border-t border-warmborder dark:border-darkborder">
+            <div class="text-xs font-bold text-slate-700 dark:text-slate-200">${t('templatesTitle')}</div>
+            <button onclick="restoreDefaultSpaces()" class="w-full text-start px-3.5 py-2.5 rounded-xl bg-warmbg dark:bg-darkbg border border-warmborder dark:border-darkborder hover:border-emerald-400 text-xs font-semibold transition">${t('tplResetDefaults')}</button>
+          </div>
+
+          <!-- یادآورها -->
+          <div class="space-y-2 pt-3 border-t border-warmborder dark:border-darkborder">
+            <div class="text-xs font-bold text-slate-700 dark:text-slate-200">🔔 ${t('notifTitle')}</div>
+            ${notifState ? `<div class="text-[11px] text-slate-500">${notifState}</div>` : ''}
+            <div class="flex items-center gap-2">
+              <button onclick="requestBrowserNotification()" class="flex-1 py-2 px-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">${t('enableNotifBtn')}</button>
+              <button onclick="testReminderNow()" class="py-2 px-3 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 text-xs font-semibold">${t('testNotifBtn')}</button>
+            </div>
+          </div>
+
+          <!-- پشتیبان‌گیری آفلاین -->
+          <div class="space-y-2 pt-3 border-t border-warmborder dark:border-darkborder">
+            <div class="text-xs font-bold text-slate-700 dark:text-slate-200">💾 ${t('backupTitle')}</div>
+            <div class="flex items-center gap-2">
+              <button onclick="exportBackupJSON()" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold">${t('exportBtn')}</button>
+              <label class="flex-1 py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-center text-xs font-semibold cursor-pointer">
+                ${t('importBtn')}
+                <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <!-- پاک‌سازی و شروع تمیز -->
+          <div class="pt-3 border-t border-warmborder dark:border-darkborder">
+            <button onclick="openConfirmClearModal()" class="w-full py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 text-xs font-semibold">${t('clearAllBtn')}</button>
+          </div>
+        </div>
+      `);
+    };
+
+    window.openConfirmClearModal = function() {
+      openModal(`
+        <h3 class="text-base font-bold mb-2">${t('confirmClearTitle')}</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-4">${t('confirmClearMsg')}</p>
+        <div class="flex items-center gap-2">
+          <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">${t('cancelBtn')}</button>
+          <button onclick="confirmClearAllData()" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-semibold">${t('confirmYes')}</button>
+        </div>
+      `);
+    };
+
+    /*************************************************************************
+     * ۹. مدیریت رویدادها و تعاملات کاربر (Actions)
+     *************************************************************************/
+    window.toggleWelcomeLang = function() {
+      const typed = document.getElementById('welcomeNameInput')?.value || '';
+      state.userName = typed;
+      state.lang = state.lang === 'fa' ? 'en' : 'fa';
+      saveState();
+      applyDirectionAndTheme();
+      renderWelcomeScreen();
+    };
+
+    window.handleWelcomeSubmit = function(e) {
+      e.preventDefault();
+      const nameVal = (document.getElementById('welcomeNameInput')?.value || '').trim();
+      if (!nameVal) return;
+
+      const todayISO = CalendarEngine.toISO(new Date());
+
+      state.userName = nameVal;
+      state.onboardingDone = true;
+      state.demoDataBanner = false;
+      state.dailyLogs = {};
+      state.journeyNotes = [];
+      state.goals = [];
+      state.spaces = JSON.parse(JSON.stringify(DEFAULT_SPACES));
+      state.tasks = DEFAULT_TASKS.map(tk => ({ ...tk, id: uid('t'), date: todayISO, archived: false, createdAt: todayISO }));
+      uiState.logSpaceId = state.spaces[0]?.id || 'sp_study';
+      uiState.logSubtag = '';
+
+      state.selectedDate = todayISO;
+      state.selectedHeatmapDate = todayISO;
+      state.selectedSpaceFilter = 'all';
+      saveState();
+      render();
+      showToast(state.lang === 'fa' ? `خوش آمدی ${nameVal} 🌿` : `Welcome, ${nameVal} 🌿`);
+    };
+
+    window.selectLogSpace = function(spaceId) {
+      const typedText = document.getElementById('winTextInput')?.value || '';
+      const typedMin = document.getElementById('winMinInput')?.value || '';
+      uiState.logSpaceId = spaceId;
+      uiState.logSubtag = '';
+      render();
+      const txtEl = document.getElementById('winTextInput');
+      const minEl = document.getElementById('winMinInput');
+      if (txtEl) txtEl.value = typedText;
+      if (minEl) minEl.value = typedMin;
+    };
+
+    window.selectLogSubtag = function(label) {
+      const typedText = document.getElementById('winTextInput')?.value || '';
+      const typedMin = document.getElementById('winMinInput')?.value || '';
+      const typedTopic = document.getElementById('winTopicInput')?.value || '';
+      uiState.logSubtag = uiState.logSubtag === label ? '' : label;
+      render();
+      const txtEl = document.getElementById('winTextInput');
+      const minEl = document.getElementById('winMinInput');
+      const topEl = document.getElementById('winTopicInput');
+      if (txtEl) txtEl.value = typedText;
+      if (minEl) minEl.value = typedMin;
+      if (topEl) topEl.value = typedTopic;
+    };
+
+    window.setStatsTopicSpace = function(spaceId) {
+      uiState.statsTopicSpace = spaceId;
+      render();
+    };
+
+    window.switchTab = function(tab) {
+      state.activeTab = tab;
+      saveState();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.shiftDate = function(days) {
+      state.selectedDate = CalendarEngine.addDaysISO(state.selectedDate, days);
+      saveState();
+      render();
+    };
+
+    window.handleUpdateUserName = function(e) {
+      e.preventDefault();
+      const val = (document.getElementById('settingsUserNameInput')?.value || '').trim();
+      if (!val) return;
+      state.userName = val;
+      saveState();
+      closeModal();
+      render();
+      showToast(t('savedToast'));
+    };
+
+    window.resetSelectedDate = function() {
+      state.selectedDate = CalendarEngine.toISO(new Date());
+      saveState();
+      render();
+    };
+
+    window.setSpaceFilter = function(spaceId) {
+      state.selectedSpaceFilter = spaceId;
+      render();
+    };
+
+    window.toggleCheckTask = function(taskId) {
+      const log = ensureDayLog(state.selectedDate);
+      const cur = log.taskProgress[taskId] || { done: false, value: 0, minutes: 0 };
+      cur.done = !cur.done;
+      cur.value = cur.done ? 1 : 0;
+      log.taskProgress[taskId] = cur;
+      saveState();
+      render();
+    };
+
+    window.stepNumericTask = function(taskId, delta) {
+      const task = state.tasks.find(x => x.id === taskId);
+      if (!task) return;
+      const log = ensureDayLog(state.selectedDate);
+      const cur = log.taskProgress[taskId] || { done: false, value: 0, minutes: 0 };
+      cur.value = Math.max(0, (cur.value || 0) + delta);
+      cur.done = cur.value >= (task.target || 1);
+      log.taskProgress[taskId] = cur;
+      saveState();
+      render();
+    };
+
+    window.handleSaveTask = function(e, editId) {
+      e.preventDefault();
+      const title = document.getElementById('mTaskTitle').value.trim();
+      const spaceId = document.getElementById('mTaskSpace').value;
+      const type = document.getElementById('mTaskType').value;
+      const subtag = (document.getElementById('mTaskSubtag')?.value || '').trim();
+      const topic = (document.getElementById('mTaskTopic')?.value || '').trim();
+      const target = type === 'check' ? 1 : Math.max(1, Number(document.getElementById('mTaskTarget').value) || 1);
+      const unit = type === 'timer' ? (state.lang === 'fa' ? 'دقیقه' : 'min') : (document.getElementById('mTaskUnit').value.trim());
+      const repeat = document.getElementById('mTaskRepeat').value;
+      const reminderTime = document.getElementById('mTaskReminder').value;
+
+      if (!title) return;
+
+      if (editId) {
+        const tk = state.tasks.find(x => x.id === editId);
+        if (tk) Object.assign(tk, { title, spaceId, type, subtag, topic, target, unit, repeat, reminderTime });
+      } else {
+        state.tasks.push({
+          id: uid('t'),
+          title, spaceId, type, subtag, topic, target, unit, repeat,
+          date: state.selectedDate,
+          reminderTime,
+          archived: false,
+          createdAt: CalendarEngine.toISO(new Date())
+        });
+      }
+      saveState();
+      closeModal();
+      render();
+      showToast(t('savedToast'));
+    };
+
+    window.deleteTask = function(taskId) {
+      state.tasks = state.tasks.filter(x => x.id !== taskId);
+      saveState();
+      closeModal();
+      render();
+    };
+
+    window.handleAddWin = function(e) {
+      e.preventDefault();
+      const input = document.getElementById('winTextInput');
+      const topicEl = document.getElementById('winTopicInput');
+      const minVal = Math.max(0, Number(document.getElementById('winMinInput')?.value) || 0);
+      const spaceId = uiState.logSpaceId || state.spaces[0]?.id;
+      const subtag = (uiState.logSubtag || '').trim();
+      const topic = (topicEl?.value || '').trim();
+      const rawText = (input?.value || '').trim();
+
+      // کاربر بتواند حتی فقط با انتخاب زیربخش یا نوشتن نام کتاب/درس فعالیت را ثبت کند
+      const text = rawText || topic || subtag;
+      if (!text) {
+        showToast(state.lang === 'fa' ? 'یک زیربخش انتخاب کن یا توضیح کوتاهی بنویس' : 'Pick a sub-category or enter a short note', 'error');
+        return;
+      }
+
+      const now = new Date();
+      const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const log = ensureDayLog(state.selectedDate);
+      log.wins.unshift({ id: uid('w'), text, spaceId, subtag, topic, time: hhmm, minutes: minVal });
+      uiState.logSubtag = '';
+      saveState();
+      render();
+      showToast(t('savedToast'));
+    };
+
+    window.deleteWin = function(winId) {
+      const log = ensureDayLog(state.selectedDate);
+      log.wins = log.wins.filter(w => w.id !== winId);
+      saveState();
+      render();
+    };
+
+    window.toggleRestDay = function() {
+      const log = ensureDayLog(state.selectedDate);
+      log.restDay = !log.restDay;
+      saveState();
+      render();
+    };
+
+    window.syncJalaliDays = function(prefix) {
+      const jy = Number(document.getElementById(`${prefix}_jy`).value);
+      const jm = Number(document.getElementById(`${prefix}_jm`).value);
+      const jdSel = document.getElementById(`${prefix}_jd`);
+      const curDay = Number(jdSel.value);
+      const maxD = CalendarEngine.jalaaliMonthLength(jy, jm);
+      jdSel.innerHTML = Array.from({ length: maxD }, (_, i) => {
+        const d = i + 1;
+        return `<option value="${d}" ${d === Math.min(curDay, maxD) ? 'selected' : ''}>${toFaDigits(d)}</option>`;
+      }).join('');
+    };
+
+    window.handleSaveSprint = function(e) {
+      e.preventDefault();
+      const title = document.getElementById('sprintTitleInput').value.trim();
+      const goalMode = document.getElementById('sprintGoalModeCheck').checked;
+
+      let startISO, targetISO;
+      if (state.lang === 'en') {
+        startISO = document.getElementById('spStart_iso').value;
+        targetISO = document.getElementById('spTarget_iso').value;
+        state.sprint.titleEn = title;
+      } else {
+        const gS = CalendarEngine.toGregorian(
+          Number(document.getElementById('spStart_jy').value),
+          Number(document.getElementById('spStart_jm').value),
+          Number(document.getElementById('spStart_jd').value)
+        );
+        const gT = CalendarEngine.toGregorian(
+          Number(document.getElementById('spTarget_jy').value),
+          Number(document.getElementById('spTarget_jm').value),
+          Number(document.getElementById('spTarget_jd').value)
+        );
+        startISO = `${gS.gy}-${String(gS.gm).padStart(2, '0')}-${String(gS.gd).padStart(2, '0')}`;
+        targetISO = `${gT.gy}-${String(gT.gm).padStart(2, '0')}-${String(gT.gd).padStart(2, '0')}`;
+        state.sprint.titleFa = title;
+      }
+
+      if (CalendarEngine.diffDaysISO(startISO, targetISO) < 1) {
+        showToast(state.lang === 'fa' ? 'تاریخ هدف باید بعد از تاریخ شروع باشد' : 'Target date must be after start date', 'error');
+        return;
+      }
+
+      state.sprint.startDate = startISO;
+      state.sprint.targetDate = targetISO;
+      state.sprint.goalModeEnabled = goalMode;
+      saveState();
+      render();
+      showToast(t('savedToast'));
+    };
+
+    window.handleSaveGoal = function(e) {
+      e.preventDefault();
+      const title = document.getElementById('mGoalTitle').value.trim();
+      const spaceId = document.getElementById('mGoalSpace').value;
+      const target = Math.max(1, Number(document.getElementById('mGoalTarget').value) || 1);
+      const unit = document.getElementById('mGoalUnit').value.trim();
+      if (!title) return;
+      state.goals.push({ id: uid('g'), title, spaceId, current: 0, target, unit });
+      saveState();
+      closeModal();
+      render();
+      showToast(t('savedToast'));
+    };
+
+    window.stepGoal = function(goalId, delta) {
+      const g = state.goals.find(x => x.id === goalId);
+      if (!g) return;
+      g.current = Math.max(0, Math.min(g.target, (g.current || 0) + delta));
+      saveState();
+      render();
+    };
+
+    window.deleteGoal = function(goalId) {
+      state.goals = state.goals.filter(x => x.id !== goalId);
+      saveState();
+      render();
+    };
+
+    window.handleSaveSpace = function(e) {
+      e.preventDefault();
+      const name = document.getElementById('mSpaceName').value.trim();
+      const icon = document.querySelector('input[name="mSpaceIcon"]:checked')?.value || '✨';
+      const color = document.querySelector('input[name="mSpaceColor"]:checked')?.value || '#71954B';
+      const rawSubs = (document.getElementById('mSpaceSubtags')?.value || '').trim();
+      const supportsTopic = !!document.getElementById('mSpaceTopicToggle')?.checked;
+      if (!name) return;
+
+      const subtags = rawSubs
+        ? rawSubs.split(/[,،]+/).map(s => s.trim()).filter(Boolean).map((lbl, idx) => ({ id: `st_${idx}`, fa: lbl, en: lbl }))
+        : [];
+
+      state.spaces.push({ id: uid('sp'), name, nameEn: name, icon, color, supportsTopic, subtags });
+      saveState();
+      closeModal();
+      render();
+      showToast(t('savedToast'));
+    };
+
+    window.deleteSpace = function(spaceId) {
+      if (state.spaces.length <= 1) return;
+      state.spaces = state.spaces.filter(x => x.id !== spaceId);
+      const fallbackId = state.spaces[0].id;
+      state.tasks.forEach(tk => { if (tk.spaceId === spaceId) tk.spaceId = fallbackId; });
+      saveState();
+      render();
+    };
+
+    window.handleSaveNote = function(e) {
+      e.preventDefault();
+      const spaceId = document.getElementById('mNoteSpace').value;
+      const title = document.getElementById('mNoteTitle').value.trim();
+      const text = document.getElementById('mNoteText').value.trim();
+      if (!title || !text) return;
+      const now = new Date();
+      state.journeyNotes.unshift({
+        id: uid('jn'),
+        spaceId, title, text,
+        date: CalendarEngine.toISO(now),
+        time: `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
+      });
+      saveState();
+      closeModal();
+      render();
+      showToast(t('savedToast'));
+    };
+
+    window.deleteNote = function(noteId) {
+      state.journeyNotes = state.journeyNotes.filter(n => n.id !== noteId);
+      saveState();
+      render();
+    };
+
+    window.selectHeatmapDay = function(iso) {
+      state.selectedHeatmapDate = iso;
+      render();
+    };
+
+    window.setHeatmapFilter = function(filter) {
+      uiState.heatmapFilter = filter;
+      render();
+    };
+
+    window.setStatsRange = function(r) {
+      state.selectedStatsRange = r;
+      render();
+    };
+
+    window.setStatsMode = function(m) {
+      state.selectedStatsMode = m;
+      render();
+    };
+
+    window.restoreDefaultSpaces = function() {
+      state.spaces = JSON.parse(JSON.stringify(DEFAULT_SPACES));
+      uiState.logSpaceId = state.spaces[0]?.id || 'sp_study';
+      uiState.logSubtag = '';
+      state.selectedSpaceFilter = 'all';
+      saveState();
+      closeModal();
+      render();
+      showToast(t('savedToast'));
+    };
+
+    window.requestBrowserNotification = function() {
+      if (!('Notification' in window)) {
+        showToast(t('notifUnsupported'), 'error');
+        return;
+      }
+      Notification.requestPermission().then(res => {
+        showToast(res === 'granted' ? t('notifGranted') : t('notifDenied'));
+        closeModal();
+      });
+    };
+
+    window.testReminderNow = function() {
+      closeModal();
+      const now = new Date();
+      const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      triggerReminderAlert({
+        id: 'test',
+        title: state.lang === 'fa' ? 'این یک یادآور آزمایشی از اپلیکیشن Pistachio است!' : 'This is a test reminder from Pistachio!',
+        spaceId: state.spaces[0]?.id
+      }, hhmm);
+    };
+
+    window.exportBackupJSON = function() {
+      try {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `pistachio-backup-${CalendarEngine.toISO(new Date())}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast(t('savedToast'));
+      } catch (e) {
+        showToast('خطا در خروجی گرفتن', 'error');
+      }
+    };
+
+    window.importBackupJSON = function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!parsed.spaces || !parsed.tasks) throw new Error('Invalid');
+          state = parsed;
+          saveState();
+          closeModal();
+          render();
+          showToast(t('savedToast'));
+        } catch (err) {
+          showToast(state.lang === 'fa' ? 'فایل پشتیبان معتبر نیست' : 'Invalid backup file', 'error');
+        }
+      };
+      reader.readAsText(file);
+    };
+
+    window.confirmClearAllData = function() {
+      const keepLang = state.lang;
+      const keepTheme = state.theme;
+      const keepName = state.userName;
+      const keepOnboard = state.onboardingDone;
+      state = createInitialState(false);
+      state.lang = keepLang;
+      state.theme = keepTheme;
+      state.userName = keepName;
+      state.onboardingDone = keepOnboard;
+      saveState();
+      closeModal();
+      render();
+      showToast(t('savedToast'));
+    };
+
+    window.copyWeeklyReview = function(activeDays, totalMins, totalDone, totalWins) {
+      const txt = state.lang === 'fa'
+        ? `گزارش هفته اخیر من در Pistachio:\n• روزهای فعال: ${toFaDigits(activeDays)} از ۷\n• زمان تمرکز: ${toFaDigits(totalMins)} دقیقه\n• کارها و دستاوردها: ${toFaDigits(totalDone + totalWins)}`
+        : `My Weekly Review on Pistachio:\n• Active days: ${activeDays}/7\n• Focus time: ${totalMins} min\n• Completed & wins: ${totalDone + totalWins}`;
+
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(t('copiedToast'));
+      } catch (e) {}
+      ta.remove();
+    };
+
+    function showToast(msg, type = 'success') {
+      const root = document.getElementById('toastRoot');
+      const el = document.createElement('div');
+      el.className = `animate-fade-up pointer-events-auto px-4 py-2.5 rounded-2xl text-xs font-semibold shadow-lg text-center ${
+        type === 'error' ? 'bg-rose-600 text-white' : 'bg-slate-900 dark:bg-white text-white dark:text-slate-900'
+      }`;
+      el.textContent = msg;
+      root.appendChild(el);
+      setTimeout(() => el.remove(), 2800);
+    }
+
+    /*************************************************************************
+     * ۱۰. راه‌اندازی PWA (آیکون، مانیفست تمام‌صفحه) و اتصال کلیدهای ثابت
+     *************************************************************************/
+    let deferredInstallPrompt = null;
+
+    function isRunningStandalone() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    function isIOSDevice() {
+      return /iphone|ipad|ipod/i.test(window.navigator.userAgent || '');
+    }
+
+    // ساخت خودکار آیکون PNG باکیفیت و فایل Manifest برای نصب روی گوشی بدون نیاز به فایل خارجی
+    function initPWA() {
+      try {
+        const size = 512;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        // پس‌زمینه مربع با گوشه‌های گرد و طیف سبز پسته‌ای
+        const grad = ctx.createLinearGradient(0, 0, size, size);
+        grad.addColorStop(0, '#71954B');
+        grad.addColorStop(1, '#5A7B39');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        const r = 112;
+        ctx.moveTo(r, 0);
+        ctx.lineTo(size - r, 0);
+        ctx.quadraticCurveTo(size, 0, size, r);
+        ctx.lineTo(size, size - r);
+        ctx.quadraticCurveTo(size, size, size - r, size);
+        ctx.lineTo(r, size);
+        ctx.quadraticCurveTo(0, size, 0, size - r);
+        ctx.lineTo(0, r);
+        ctx.quadraticCurveTo(0, 0, r, 0);
+        ctx.closePath();
+        ctx.fill();
+
+        // ترسیم نشان مینیمال پسته با خطوط سفید و تمیز
+        ctx.save();
+        ctx.scale(size / 24, size / 24);
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 1.65;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        const outer = new Path2D('M12 3.2C8.2 5.4 6 9.3 6 13.1c0 4 2.7 7.2 6 7.2s6-3.2 6-7.2c0-3.8-2.2-7.7-6-9.9z');
+        const leftVein = new Path2D('M9.6 7.2c0 4.2 1 8.5 2.4 13.1');
+        const rightVein = new Path2D('M14.4 7.2c0 4.2-1 8.5-2.4 13.1');
+        ctx.stroke(outer);
+        ctx.stroke(leftVein);
+        ctx.stroke(rightVein);
+        ctx.restore();
+
+        canvas.toBlob((blob) => {
+          if (!blob) return;
+          const iconUrl = URL.createObjectURL(blob);
+
+          // تنظیم آیکون صفحه اصلی آیفون (Apple Touch Icon)
+          let appleIcon = document.querySelector('link[rel="apple-touch-icon"]');
+          if (!appleIcon) {
+            appleIcon = document.createElement('link');
+            appleIcon.rel = 'apple-touch-icon';
+            document.head.appendChild(appleIcon);
+          }
+          appleIcon.href = iconUrl;
+
+          // تولید مانیفست داینامیک برای نصب به‌صورت اپلیکیشن تمام‌صفحه در اندروید و دسکتاپ
+          const manifest = {
+            name: 'Pistachio',
+            short_name: 'Pistachio',
+            description: 'Minimal Bilingual Life & Sprint Planner',
+            start_url: window.location.href,
+            display: 'standalone',
+            orientation: 'portrait',
+            background_color: '#F8F9F4',
+            theme_color: '#5A7B39',
+            icons: [
+              { src: iconUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+            ]
+          };
+          const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+          const manifestUrl = URL.createObjectURL(manifestBlob);
+
+          let manifestLink = document.querySelector('link[rel="manifest"]');
+          if (!manifestLink) {
+            manifestLink = document.createElement('link');
+            manifestLink.rel = 'manifest';
+            document.head.appendChild(manifestLink);
+          }
+          manifestLink.href = manifestUrl;
+        }, 'image/png');
+      } catch (e) {}
+
+      // دریافت رویداد نصب مستقیم مرورگر (در اندروید و دسکتاپ)
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        showToast(state.lang === 'fa' ? 'Pistachio روی گوشی نصب شد 🌿' : 'Pistachio installed 🌿');
+      });
+    }
+
+    window.triggerNativeInstall = async function() {
+      if (!deferredInstallPrompt) return;
+      try {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        closeModal();
+      } catch (e) {}
+    };
+
+    window.onload = function() {
+      initPWA();
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('btnToggleLang').addEventListener('click', () => {
+        state.lang = state.lang === 'fa' ? 'en' : 'fa';
+        saveState();
+        render();
+      });
+
+      document.getElementById('btnToggleTheme').addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        saveState();
+        render();
+      });
+
+      document.getElementById('btnOpenSettings').addEventListener('click', openSettingsModal);
+      document.getElementById('fabQuickAdd').addEventListener('click', () => openTaskModal());
+
+      render();
+      // بررسی یادآورها هر ۱۰ ثانیه
+      checkReminders();
+      setInterval(checkReminders, 10000);
+    };
+  </script>
+</body>
+</html>
