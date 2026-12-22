@@ -305,6 +305,7 @@
 
     .bg-emerald-50 { background-color: #F4F7EE; }
     .bg-emerald-50\/80 { background-color: rgba(244, 247, 238, 0.8); }
+    .bg-emerald-100 { background-color: #E5EDD9; }
     .bg-emerald-100\/80 { background-color: rgba(229, 237, 217, 0.8); }
     .bg-emerald-200 { background-color: #CCDDB4; }
     .bg-emerald-300 { background-color: #ADC78A; }
@@ -374,6 +375,7 @@
     .border-slate-300 { border-color: #cbd5e1; }
     .border-slate-700\/80 { border-color: rgba(51, 65, 85, 0.8); }
     .border-emerald-200\/80 { border-color: rgba(204, 221, 180, 0.8); }
+    .border-emerald-300 { border-color: #ADC78A; }
     .border-emerald-500 { border-color: #71954B; }
     .border-amber-200 { border-color: #fde68a; }
     .border-sky-200 { border-color: #bae6fd; }
@@ -462,6 +464,7 @@
     .dark .dark\:bg-emerald-400 { background-color: #8DAF65; }
     .dark .dark\:bg-emerald-500 { background-color: #71954B; }
     .dark .dark\:bg-emerald-700 { background-color: #47612D; }
+    .dark .dark\:bg-emerald-900\/40 { background-color: rgba(42, 58, 28, 0.4); }
     .dark .dark\:bg-emerald-900\/70 { background-color: rgba(42, 58, 28, 0.7); }
     .dark .dark\:bg-emerald-950\/30 { background-color: rgba(26, 36, 17, 0.3); }
     .dark .dark\:bg-emerald-950\/40 { background-color: rgba(26, 36, 17, 0.4); }
@@ -515,6 +518,7 @@
     .dark .dark\:border-slate-800 { border-color: #1e293b; }
     .dark .dark\:border-emerald-800\/50 { border-color: rgba(55, 75, 36, 0.5); }
     .dark .dark\:border-emerald-800\/60 { border-color: rgba(55, 75, 36, 0.6); }
+    .dark .dark\:border-emerald-700 { border-color: #47612D; }
     .dark .dark\:border-amber-800 { border-color: #92400e; }
     .dark .dark\:border-amber-800\/60 { border-color: rgba(146, 64, 14, 0.6); }
     .dark .dark\:border-sky-800 { border-color: #075985; }
@@ -811,11 +815,22 @@
         return endISO;
       }
 
+      // بازه پیش‌فرض اسپرینت زمستانی: شروع از ۳۰ آذر تا ۱ فروردین (عید نوروز)
+      function getDefaultNowruzSprintISO() {
+        const now = new Date();
+        const jNow = toJalaali(now.getFullYear(), now.getMonth() + 1, now.getDate());
+        const gStart = toGregorian(jNow.jy, 9, 30);
+        const gTarget = toGregorian(jNow.jy + 1, 1, 1);
+        const startISO = `${gStart.gy}-${String(gStart.gm).padStart(2, '0')}-${String(gStart.gd).padStart(2, '0')}`;
+        const targetISO = `${gTarget.gy}-${String(gTarget.gm).padStart(2, '0')}-${String(gTarget.gd).padStart(2, '0')}`;
+        return { startISO, targetISO };
+      }
+
       return {
         toJalaali, toGregorian, isLeapJalaali, jalaaliMonthLength,
         faMonths, enMonths, faWeekdays, enWeekdays,
         toISO, parseISO, addDaysISO, diffDaysISO, formatDisplay, formatShort,
-        getEndOfCurrentJalaliYearISO
+        getEndOfCurrentJalaliYearISO, getDefaultNowruzSprintISO
       };
     })();
 
@@ -838,12 +853,19 @@
         flexibleModeHint: 'حالت منعطف فعال است (فقط زمان و فعالیت‌های روزانه)',
         enableGoalsLink: 'تنظیم هدف دقیق ←',
         allSpaces: 'همه حوزه‌ها',
-        todayTasks: 'برنامه و روتین‌های امروز',
+        todayTasks: 'روتین‌های امروز',
         optionalBadge: 'اختیاری',
-        addTask: 'برنامه جدید',
-        noTasksYet: 'برنامه از پیش تعیین‌شده‌ای نیست. اگر دوست دارید، با دکمه + روتین یا یادآور اضافه کنید.',
-        dailyWinsTitle: 'ثبت فعالیت‌های امروز',
-        dailyWinsSub: 'هر کاری که امروز انجام دادی را سریع و آزادانه ثبت کن؛ بدون نیاز به برنامه‌ریزی قبلی',
+        addTask: 'روتین جدید',
+        addRoutineCompactBtn: 'افزودن روتین یا یادآور روزانه (اختیاری)',
+        noTasksYet: 'روتینی تعریف نشده است.',
+        dailyWinsTitle: 'ثبت فعالیت امروز',
+        dailyWinsSub: 'هر کاری انجام دادی اینجا ثبت کن؛ اگر با روتینت یکی باشد، پیشرفت روتین خودکار جلو می‌رود',
+        todayTimelineTitle: 'فعالیت‌های انجام‌شده امروز',
+        todayTimelineEmpty: 'هنوز فعالیتی برای امروز ثبت نشده است.',
+        matchedRoutinePrefix: 'متصل به روتین:',
+        extraMinutesLabel: 'اضافه',
+        quickPartBtn: 'ثبت پارت',
+        routineAutoDoneToast: 'دقیقه باقی‌مانده ثبت و روتین کامل شد ✓',
         winPlaceholder: 'توضیح کوتاه (اختیاری؛ مثلاً فصل ۳، تمرین پا، مرتب کردن اتاق...)',
         topicPlaceholderStudy: 'نام کتاب یا درس (اختیاری، برای آمار تفکیکی)',
         topicPlaceholderEnglish: 'منبع یا موضوع (مثلاً پادکست، آیلتس، گرامر...)',
@@ -854,7 +876,7 @@
         restDayBtn: 'امروز روز استراحت من است',
         restDayActive: 'روز استراحت ثبت شد — استراحت بخشی از مسیر است 🌿',
         completedCount: 'روتین‌ها',
-        focusedTime: 'زمان ثبت‌شده',
+        focusedTime: 'زمان امروز',
         minutesShort: 'دقیقه',
         reminderLabel: 'یادآور',
         snooze30: '۳۰ دقیقه بعد',
@@ -923,16 +945,19 @@
         importBtn: 'بازیابی فایل پشتیبان',
         dangerTitle: 'بازنشانی داده‌ها',
         clearAllBtn: 'پاک کردن همه داده‌ها و شروع تمیز',
-        modalNewTask: 'افزودن کار جدید',
-        modalEditTask: 'ویرایش کار',
-        taskTitleLabel: 'عنوان کار',
-        taskSpaceLabel: 'حوزه زندگی',
-        taskTypeLabel: 'نوع ردیابی',
-        typeCheck: 'تیک ساده (انجام شد)',
-        typeNumeric: 'مقداری / عددی',
-        typeTimer: 'زمان‌محور (تایمر)',
+        modalNewTask: 'افزودن روتین جدید',
+        modalEditTask: 'ویرایش روتین',
+        taskTitleLabel: 'عنوان روتین',
+        taskTitlePlaceholder: 'مثلاً: مطالعه عمومی، تمرین زبان، پیاده‌روی...',
+        taskSpaceLabel: 'دسته‌بندی',
+        routineSubtagLabel: 'زیربخش (اختیاری)',
+        routineAllSubtags: 'همه زیربخش‌های این دسته',
         targetLabel: 'مقدار هدف',
-        unitLabel: 'واحد (مثلاً صفحه، لیوان، دقیقه)',
+        unitLabel: 'واحد',
+        routineTargetMinLabel: 'مدت زمان هدف به دقیقه (اختیاری)',
+        routineTargetMinPlaceholder: 'مثلاً ۶۰ (خالی = تیک ساده)',
+        routineTargetMinHint: 'با ثبت فعالیت در همین دسته/زیربخش، درصد این روتین خودکار پر می‌شود و با رسیدن به هدف تیک می‌خورد.',
+        routineNoTime: 'بدون زمان',
         repeatLabel: 'تکرار',
         repOnce: 'فقط برای این روز',
         repDaily: 'هر روز',
@@ -985,12 +1010,19 @@
         flexibleModeHint: 'Flexible mode active (time & daily activities only)',
         enableGoalsLink: 'Set specific goals →',
         allSpaces: 'All Spaces',
-        todayTasks: 'Daily Plan & Routines',
+        todayTasks: "Today's Routines",
         optionalBadge: 'Optional',
         addTask: 'New Routine',
-        noTasksYet: 'No planned routines yet. Tap + anytime to add a routine or reminder.',
-        dailyWinsTitle: "Today's Activity Log",
-        dailyWinsSub: 'Freely log whatever you did today — no pre-planning required',
+        addRoutineCompactBtn: 'Add a daily routine or reminder (optional)',
+        noTasksYet: 'No routines defined yet.',
+        dailyWinsTitle: 'Log Activity',
+        dailyWinsSub: 'Log anything you did today — matching routines automatically update their progress',
+        todayTimelineTitle: "Today's Logged Activities",
+        todayTimelineEmpty: 'No activities logged for this day yet.',
+        matchedRoutinePrefix: 'Advances routine:',
+        extraMinutesLabel: 'extra',
+        quickPartBtn: 'Log part',
+        routineAutoDoneToast: 'min logged & routine completed ✓',
         winPlaceholder: 'Short note (optional; e.g. Chapter 3, leg day, tidy up...)',
         topicPlaceholderStudy: 'Book or Course name (optional, tracked in Stats)',
         topicPlaceholderEnglish: 'Source or topic (e.g. Podcast, IELTS, Grammar...)',
@@ -1001,7 +1033,7 @@
         restDayBtn: 'Mark today as a Rest Day',
         restDayActive: 'Rest Day logged — recovery is part of consistency 🌿',
         completedCount: 'Routines',
-        focusedTime: 'Logged Time',
+        focusedTime: 'Today Time',
         minutesShort: 'min',
         reminderLabel: 'Reminder',
         snooze30: 'Snooze 30m',
@@ -1070,16 +1102,19 @@
         importBtn: 'Import Backup',
         dangerTitle: 'Reset Data',
         clearAllBtn: 'Clear All Data & Start Fresh',
-        modalNewTask: 'Add New Task',
-        modalEditTask: 'Edit Task',
-        taskTitleLabel: 'Task Title',
-        taskSpaceLabel: 'Life Space',
-        taskTypeLabel: 'Tracking Type',
-        typeCheck: 'Simple Checkbox',
-        typeNumeric: 'Quantity / Target',
-        typeTimer: 'Time-Based (Timer)',
-        targetLabel: 'Target Value',
-        unitLabel: 'Unit (e.g. pages, glasses, min)',
+        modalNewTask: 'Add New Routine',
+        modalEditTask: 'Edit Routine',
+        taskTitleLabel: 'Routine Title',
+        taskTitlePlaceholder: 'e.g. General Reading, Listening Practice, Walk...',
+        taskSpaceLabel: 'Category',
+        routineSubtagLabel: 'Sub-category (Optional)',
+        routineAllSubtags: 'Any activity in this category',
+        targetLabel: 'Target',
+        unitLabel: 'Unit',
+        routineTargetMinLabel: 'Target Duration in Minutes (Optional)',
+        routineTargetMinPlaceholder: 'e.g. 60 (empty = simple check)',
+        routineTargetMinHint: 'Any activity logged in this category/sub-category automatically fills this routine and checks it off once reached.',
+        routineNoTime: 'No timer',
         repeatLabel: 'Repeat',
         repOnce: 'This day only',
         repDaily: 'Every day',
@@ -1225,21 +1260,20 @@
     ];
 
     const DEFAULT_TASKS = [
-      { id: 't_water', title: 'نوشیدن آب روزانه', spaceId: 'sp_nutrition', subtag: 'آب روزانه', type: 'numeric', target: 8, unit: 'لیوان', repeat: 'daily', reminderTime: '14:00' },
-      { id: 't_study', title: 'مطالعه روزانه', spaceId: 'sp_study', subtag: 'مطالعه عمومی', type: 'timer', target: 30, unit: 'دقیقه', repeat: 'daily', reminderTime: '20:30' }
+      { id: 't_study', title: 'مطالعه عمومی روزانه', spaceId: 'sp_study', subtag: 'مطالعه عمومی', targetMinutes: 60, repeat: 'daily', reminderTime: '20:30' },
+      { id: 't_water', title: 'نوشیدن ۸ لیوان آب', spaceId: 'sp_nutrition', subtag: 'آب روزانه', targetMinutes: 0, repeat: 'daily', reminderTime: '14:00' }
     ];
 
     function createInitialState(withDemoHistory = true) {
       const todayISO = CalendarEngine.toISO(new Date());
-      const targetISO = CalendarEngine.getEndOfCurrentJalaliYearISO();
-      const startISO = CalendarEngine.addDaysISO(todayISO, -21);
+      const { startISO, targetISO } = CalendarEngine.getDefaultNowruzSprintISO();
 
       const spaces = JSON.parse(JSON.stringify(DEFAULT_SPACES));
       const tasks = DEFAULT_TASKS.map(tk => ({ ...tk, date: todayISO, archived: false, createdAt: startISO }));
 
       const dailyLogs = {};
       if (withDemoHistory) {
-        // تاریخچه نمونه برای نمایش زیبای نقشه حرارتی و گزارش تفکیکی کتاب و مهارت‌ها
+        // تاریخچه نمونه یکپارچه برای نمایش زیبای نقشه حرارتی، روتین‌ها و گزارش تفکیکی
         const sampleActivities = [
           { text: 'مطالعه فصل ۴ و یادداشت‌برداری', spaceId: 'sp_study', subtag: 'مطالعه عمومی', topic: 'کتاب عادت‌های اتمی', minutes: 40 },
           { text: 'مرور مفاهیم و تمرین عملی', spaceId: 'sp_study', subtag: 'مطالعه تخصصی', topic: 'تحلیل داده', minutes: 55 },
@@ -1255,29 +1289,31 @@
           if (seed === 0) {
             dailyLogs[iso] = { taskProgress: {}, wins: [], restDay: true, firedReminders: {} };
           } else if (seed > 1) {
-            const tp = {};
-            if (seed >= 3) tp['t_water'] = { done: seed >= 5, value: seed >= 5 ? 8 : 5, minutes: 0 };
-            if (seed >= 4) tp['t_study'] = { done: true, value: 0, minutes: 30 };
             const act = sampleActivities[i % sampleActivities.length];
+            const dayWins = [{ id: uid('w'), text: act.text, spaceId: act.spaceId, subtag: act.subtag, topic: act.topic, time: '19:30', minutes: act.minutes }];
+            if (seed >= 6 && act.spaceId !== 'sp_study') {
+              dayWins.push({ id: uid('w'), text: 'مطالعه شبانه', spaceId: 'sp_study', subtag: 'مطالعه عمومی', topic: 'کتاب عادت‌های اتمی', time: '21:15', minutes: 30 });
+            }
             dailyLogs[iso] = {
-              taskProgress: tp,
-              wins: [{ id: uid('w'), text: act.text, spaceId: act.spaceId, subtag: act.subtag, topic: act.topic, time: '19:30', minutes: act.minutes }],
+              taskProgress: {},
+              wins: dayWins,
               restDay: false,
               firedReminders: {}
             };
           }
         }
         dailyLogs[todayISO] = {
-          taskProgress: {
-            't_water': { done: false, value: 3, minutes: 0 }
-          },
-          wins: [],
+          taskProgress: {},
+          wins: [
+            { id: uid('w'), text: 'مطالعه پارت اول', spaceId: 'sp_study', subtag: 'مطالعه عمومی', topic: 'کتاب عادت‌های اتمی', time: '10:30', minutes: 30 }
+          ],
           restDay: false,
           firedReminders: {}
         };
       }
 
       return {
+        schemaVersion: 3,
         lang: 'fa',
         theme: 'light',
         userName: '',
@@ -1290,8 +1326,8 @@
         selectedHeatmapDate: todayISO,
         demoDataBanner: withDemoHistory,
         sprint: {
-          titleFa: 'اسپرینت تا پایان سال',
-          titleEn: 'End of Year Sprint',
+          titleFa: 'تا عید نوروز',
+          titleEn: 'Until Nowruz',
           startDate: startISO,
           targetDate: targetISO,
           goalModeEnabled: false // پیش‌فرض منعطف طبق نظر کاربر
@@ -1319,12 +1355,68 @@
       heatmapFilter: 'all' // 'all' | 'sp_study' | 'sp_english' | 'sp_sport'
     };
 
+    function migrateToUnifiedV2(parsed) {
+      if ((parsed.schemaVersion || 0) < 2) {
+        // تبدیل ساختار قدیمی روتین‌ها و taskProgress به مدل یکپارچه (بدون از دست رفتن اطلاعات قبلی)
+        const taskMap = {};
+        (parsed.tasks || []).forEach(tk => {
+          if (typeof tk.targetMinutes !== 'number') {
+            if (tk.type === 'timer') {
+              tk.targetMinutes = Math.max(0, Number(tk.target) || 30);
+            } else {
+              tk.targetMinutes = 0;
+            }
+          }
+          taskMap[tk.id] = tk;
+        });
+
+        Object.values(parsed.dailyLogs || {}).forEach(log => {
+          if (!Array.isArray(log.wins)) log.wins = [];
+          const tp = log.taskProgress || {};
+          Object.entries(tp).forEach(([tid, p]) => {
+            const mins = Number(p.minutes) || 0;
+            if (!p.done && mins <= 0) return;
+            const tk = taskMap[tid];
+            if (!tk) return;
+            const alreadyExists = log.wins.some(w => w.routineId === tid);
+            if (!alreadyExists) {
+              log.wins.push({
+                id: uid('w'),
+                text: tk.title,
+                spaceId: tk.spaceId,
+                subtag: tk.subtag || '',
+                topic: tk.topic || '',
+                time: '',
+                minutes: mins,
+                routineId: tid
+              });
+            }
+          });
+          log.taskProgress = {};
+        });
+      }
+
+      // به‌روزرسانی خودکار اسپرینت پیش‌فرض قبلی به بازه ۳۰ آذر تا عید نوروز (در صورت عدم تغییر دستی توسط کاربر)
+      if ((parsed.schemaVersion || 0) < 3) {
+        if (parsed.sprint && parsed.sprint.titleFa === 'اسپرینت تا پایان سال') {
+          const { startISO, targetISO } = CalendarEngine.getDefaultNowruzSprintISO();
+          parsed.sprint.titleFa = 'تا عید نوروز';
+          parsed.sprint.titleEn = 'Until Nowruz';
+          parsed.sprint.startDate = startISO;
+          parsed.sprint.targetDate = targetISO;
+        }
+        parsed.schemaVersion = 3;
+      }
+
+      return parsed;
+    }
+
     function loadState() {
       try {
         // بازیابی خودکار از کلید قبلی در صورت وجود تا اطلاعات کاربر از دست نرود
         const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
         if (!raw) return createInitialState(true);
-        const parsed = JSON.parse(raw);
+        const parsed = migrateToUnifiedV2(JSON.parse(raw));
         const todayISO = CalendarEngine.toISO(new Date());
         parsed.selectedDate = parsed.selectedDate || todayISO;
         parsed.selectedHeatmapDate = parsed.selectedHeatmapDate || todayISO;
@@ -1375,6 +1467,72 @@
       if (!st) return '';
       if (typeof st === 'string') return st;
       return state.lang === 'fa' ? st.fa : (st.en || st.fa);
+    }
+
+    // یکسان‌سازی کلید زیربخش در هر دو زبان فارسی و انگلیسی برای تطابق دقیق فعالیت و روتین
+    function normalizeSubtagKey(space, rawSubtag) {
+      const clean = String(rawSubtag || '').trim();
+      if (!clean) return '';
+      const lower = clean.toLowerCase();
+      const subs = (space && space.subtags) || [];
+      const found = subs.find(st => {
+        if (typeof st === 'string') return st.trim().toLowerCase() === lower;
+        return (st.id && st.id.toLowerCase() === lower)
+          || (st.fa && st.fa.trim().toLowerCase() === lower)
+          || (st.en && st.en.trim().toLowerCase() === lower);
+      });
+      if (found) return typeof found === 'string' ? found.trim().toLowerCase() : found.id;
+      return lower;
+    }
+
+    function displaySubtag(space, rawSubtag) {
+      const clean = String(rawSubtag || '').trim();
+      if (!clean) return '';
+      const key = normalizeSubtagKey(space, clean);
+      const subs = (space && space.subtags) || [];
+      const found = subs.find(st => typeof st !== 'string' && st.id === key);
+      return found ? getSubtagLabel(found) : clean;
+    }
+
+    // بررسی اینکه آیا یک فعالیت ثبت‌شده جزو پیشرفت یک روتین محسوب می‌شود یا نه
+    function doesWinMatchRoutine(win, task) {
+      if (!win || !task) return false;
+      if (win.routineId && win.routineId === task.id) return true;
+      if (win.spaceId !== task.spaceId) return false;
+      const sp = getSpace(task.spaceId);
+      const taskSubKey = normalizeSubtagKey(sp, task.subtag);
+      // اگر روتین زیربخش مشخص نداشته باشد، هر فعالیتی در همان دسته‌بندی به آن کمک می‌کند
+      if (!taskSubKey) return true;
+      const winSubKey = normalizeSubtagKey(sp, win.subtag);
+      return winSubKey === taskSubKey;
+    }
+
+    // محاسبه زنده پیشرفت هر روتین مستقیماً از روی فعالیت‌های یکپارچه ثبت‌شده آن روز
+    function computeRoutineProgress(task, iso) {
+      const log = state.dailyLogs[iso];
+      const wins = (log && log.wins) ? log.wins : [];
+      const matched = wins.filter(w => doesWinMatchRoutine(w, task));
+      const loggedMinutes = matched.reduce((sum, w) => sum + (Number(w.minutes) || 0), 0);
+      const loggedCount = matched.length;
+      const targetMinutes = Math.max(0, Number(task.targetMinutes) || 0);
+
+      if (targetMinutes > 0) {
+        const done = loggedMinutes >= targetMinutes;
+        const pct = Math.min(100, Math.round((loggedMinutes / targetMinutes) * 100));
+        const extraMinutes = Math.max(0, loggedMinutes - targetMinutes);
+        const remainingMinutes = Math.max(0, targetMinutes - loggedMinutes);
+        return { done, pct, loggedMinutes, targetMinutes, extraMinutes, remainingMinutes, loggedCount, matched };
+      } else {
+        const done = loggedCount > 0;
+        return { done, pct: done ? 100 : 0, loggedMinutes, targetMinutes: 0, extraMinutes: 0, remainingMinutes: 0, loggedCount, matched };
+      }
+    }
+
+    // پیدا کردن روتین‌های امروز که با دسته/زیربخش انتخاب‌شده در فرم ثبت فعالیت هم‌خوان هستند
+    function findMatchingRoutinesForInput(iso, spaceId, subtag) {
+      const dayRoutines = getTasksForDate(iso);
+      const mockWin = { spaceId, subtag };
+      return dayRoutines.filter(tk => doesWinMatchRoutine(mockWin, tk));
     }
 
     function getTopicPlaceholder(space) {
@@ -1454,8 +1612,8 @@
       const todayTasks = getTasksForDate(todayISO);
 
       todayTasks.forEach(task => {
-        const prog = log.taskProgress[task.id];
-        if (prog && prog.done) return;
+        const prog = computeRoutineProgress(task, todayISO);
+        if (prog.done) return;
 
         // بررسی تعویق (Snooze)
         if (snoozeQueue[task.id] && Date.now() >= snoozeQueue[task.id]) {
@@ -1510,15 +1668,26 @@
     window.handleReminderDone = function() {
       if (activeReminderBanner && activeReminderBanner.taskId && activeReminderBanner.taskId !== 'test') {
         const todayISO = CalendarEngine.toISO(new Date());
-        const log = ensureDayLog(todayISO);
         const task = state.tasks.find(x => x.id === activeReminderBanner.taskId);
         if (task) {
-          const cur = log.taskProgress[task.id] || { done: false, value: 0, minutes: 0 };
-          cur.done = true;
-          if (task.type === 'numeric' && cur.value < task.target) cur.value = task.target;
-          if (task.type === 'timer' && cur.minutes < task.target) cur.minutes = task.target;
-          log.taskProgress[task.id] = cur;
-          saveState();
+          const prog = computeRoutineProgress(task, todayISO);
+          if (!prog.done) {
+            const log = ensureDayLog(todayISO);
+            const now = new Date();
+            const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            log.wins.unshift({
+              id: uid('w'),
+              text: task.title,
+              spaceId: task.spaceId,
+              subtag: task.subtag || '',
+              topic: '',
+              time: hhmm,
+              minutes: prog.targetMinutes > 0 ? prog.remainingMinutes : 0,
+              routineId: task.id,
+              fromQuickCheck: true
+            });
+            saveState();
+          }
         }
       }
       activeReminderBanner = null;
@@ -1550,6 +1719,7 @@
       mode: 'stopwatch', // 'stopwatch' | 'pomodoro'
       taskId: null,
       spaceId: null,
+      subtag: '',
       title: '',
       elapsedSeconds: 0,
       pomodoroTotal: 25 * 60,
@@ -1568,13 +1738,14 @@
         this.mode = 'stopwatch';
         this.taskId = task.id;
         this.spaceId = task.spaceId;
+        this.subtag = task.subtag || '';
         this.title = task.title;
         this.elapsedSeconds = 0;
         this._startInterval();
         renderFloatingTimer();
       },
 
-      startFree(spaceId) {
+      startFree(spaceId, subtag = '') {
         if (this.active) this.saveAndClose();
         const sp = getSpace(spaceId || (state.spaces[0] && state.spaces[0].id));
         this.active = true;
@@ -1582,7 +1753,10 @@
         this.mode = 'pomodoro';
         this.taskId = null;
         this.spaceId = sp.id;
-        this.title = state.lang === 'fa' ? `جلسه تمرکز (${sp.name})` : `Focus (${getSpaceLabel(sp)})`;
+        this.subtag = subtag || '';
+        this.title = subtag
+          ? `${getSpaceLabel(sp)} • ${displaySubtag(sp, subtag)}`
+          : (state.lang === 'fa' ? `جلسه تمرکز (${sp.name})` : `Focus (${getSpaceLabel(sp)})`);
         this.elapsedSeconds = 0;
         this._startInterval();
         renderFloatingTimer();
@@ -1616,31 +1790,28 @@
         clearInterval(this.intervalId);
         const mins = Math.max(1, Math.round(this.elapsedSeconds / 60));
         if (this.elapsedSeconds >= 10) {
+          // ثبت یکپارچه زمان تایمر در فهرست فعالیت‌های امروز (خودکار روی روتین هم حساب می‌شود)
           const log = ensureDayLog(state.selectedDate);
-          if (this.taskId) {
-            const task = state.tasks.find(x => x.id === this.taskId);
-            const cur = log.taskProgress[this.taskId] || { done: false, value: 0, minutes: 0 };
-            cur.minutes = (cur.minutes || 0) + mins;
-            if (task && cur.minutes >= (task.target || 1)) cur.done = true;
-            log.taskProgress[this.taskId] = cur;
-          } else {
-            const now = new Date();
-            const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-            log.wins.unshift({
-              id: uid('w'),
-              text: this.title,
-              spaceId: this.spaceId,
-              time: hhmm,
-              minutes: mins
-            });
-          }
+          const now = new Date();
+          const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+          log.wins.unshift({
+            id: uid('w'),
+            text: this.title,
+            spaceId: this.spaceId,
+            subtag: this.subtag || '',
+            topic: '',
+            time: hhmm,
+            minutes: mins,
+            routineId: this.taskId || undefined
+          });
           saveState();
-          showToast(state.lang === 'fa' ? `${fmtNum(mins)} دقیقه تمرکز ثبت شد ✓` : `${mins} min focus logged ✓`);
+          showToast(state.lang === 'fa' ? `${fmtNum(mins)} دقیقه فعالیت ثبت شد ✓` : `${mins} min activity logged ✓`);
         }
         this.active = false;
         this.running = false;
         this.elapsedSeconds = 0;
         this.taskId = null;
+        this.subtag = '';
         renderFloatingTimer();
         render();
       }
@@ -1731,44 +1902,30 @@
 
     function computeDaySummary(iso) {
       const log = state.dailyLogs[iso];
-      if (!log) return { level: 0, restDay: false, doneTasks: 0, totalMinutes: 0, winsCount: 0, items: [] };
+      const dayTasks = getTasksForDate(iso);
+      const doneTasks = dayTasks.filter(tk => computeRoutineProgress(tk, iso).done).length;
 
-      let doneTasks = 0;
-      let partialTasks = 0;
+      if (!log) return { level: 0, restDay: false, doneTasks, totalMinutes: 0, winsCount: 0, items: [] };
+
       let totalMinutes = 0;
       const items = [];
-
-      Object.entries(log.taskProgress || {}).forEach(([tid, p]) => {
-        const tk = state.tasks.find(x => x.id === tid);
-        if (p.done) doneTasks++;
-        else if ((p.value || 0) > 0 || (p.minutes || 0) > 0) partialTasks++;
-        totalMinutes += (p.minutes || 0);
-        if (p.done || (p.value || 0) > 0 || (p.minutes || 0) > 0) {
-          items.push({
-            title: tk ? tk.title : (state.lang === 'fa' ? 'کار ثبت‌شده' : 'Logged Task'),
-            spaceId: tk ? tk.spaceId : null,
-            done: !!p.done,
-            minutes: p.minutes || 0,
-            value: p.value || 0,
-            unit: tk ? tk.unit : '',
-            isWin: false
-          });
-        }
-      });
-
       const wins = log.wins || [];
+
       wins.forEach(w => {
-        totalMinutes += (w.minutes || 0);
+        const sp = getSpace(w.spaceId);
+        const mins = Number(w.minutes) || 0;
+        totalMinutes += mins;
         items.push({
-          title: w.text,
+          title: w.topic ? `${w.topic}${w.text && w.text !== w.topic ? ' — ' + w.text : ''}` : w.text,
           spaceId: w.spaceId,
+          subtag: displaySubtag(sp, w.subtag),
           done: true,
-          minutes: w.minutes || 0,
+          minutes: mins,
           isWin: true
         });
       });
 
-      const score = doneTasks * 2 + partialTasks * 1 + wins.length * 1.5 + (totalMinutes / 25);
+      const score = wins.length * 1.8 + (totalMinutes / 20) + doneTasks * 0.8;
       let level = 0;
       if (score > 0 && score <= 2.5) level = 1;
       else if (score > 2.5 && score <= 5.5) level = 2;
@@ -1790,7 +1947,7 @@
       return m === 0 ? `${h}h` : `${h}h ${m}m`;
     }
 
-    // محاسبه وضعیت هر روز در نقشه حرارتی متناسب با دسته‌بندی انتخاب‌شده
+    // محاسبه وضعیت هر روز در نقشه حرارتی متناسب با دسته‌بندی انتخاب‌شده (بر پایه فعالیت‌های یکپارچه)
     function computeHeatmapCell(iso, filter) {
       if (filter === 'all') {
         const s = computeDaySummary(iso);
@@ -1810,37 +1967,19 @@
       let count = 0;
       const items = [];
 
-      Object.entries(log.taskProgress || {}).forEach(([tid, p]) => {
-        const tk = state.tasks.find(x => x.id === tid);
-        if (!tk || tk.spaceId !== filter) return;
-        const hasActivity = !!(p.done || (p.value || 0) > 0 || (p.minutes || 0) > 0);
-        if (!hasActivity) return;
-        count += 1;
-        totalMinutes += (p.minutes || 0);
-        items.push({
-          title: tk.title,
-          spaceId: tk.spaceId,
-          subtag: tk.subtag || '',
-          topic: tk.topic || '',
-          done: !!p.done,
-          minutes: p.minutes || 0,
-          value: p.value || 0,
-          unit: tk.unit || '',
-          isWin: false
-        });
-      });
-
       (log.wins || []).forEach(w => {
         if (w.spaceId !== filter) return;
+        const sp = getSpace(w.spaceId);
         count += 1;
-        totalMinutes += (w.minutes || 0);
+        const mins = Number(w.minutes) || 0;
+        totalMinutes += mins;
         items.push({
           title: w.topic ? `${w.topic}${w.text && w.text !== w.topic ? ' — ' + w.text : ''}` : w.text,
           spaceId: w.spaceId,
-          subtag: w.subtag || '',
+          subtag: displaySubtag(sp, w.subtag),
           topic: w.topic || '',
           done: true,
-          minutes: w.minutes || 0,
+          minutes: mins,
           isWin: true
         });
       });
@@ -1885,23 +2024,11 @@
         const log = state.dailyLogs[iso];
         if (!log) continue;
 
-        Object.entries(log.taskProgress || {}).forEach(([tid, p]) => {
-          const tk = state.tasks.find(x => x.id === tid);
-          const sid = tk ? tk.spaceId : (state.spaces[0] && state.spaces[0].id);
-          if (!sid) return;
-          if (mode === 'minutes') {
-            const m = (p.minutes || 0) > 0 ? p.minutes : (p.done ? 15 : 0);
-            map[sid] = (map[sid] || 0) + m;
-          } else {
-            if (p.done) map[sid] = (map[sid] || 0) + 1;
-          }
-        });
-
         (log.wins || []).forEach(w => {
           const sid = w.spaceId || (state.spaces[0] && state.spaces[0].id);
           if (!sid) return;
           if (mode === 'minutes') {
-            map[sid] = (map[sid] || 0) + (w.minutes || 15);
+            map[sid] = (map[sid] || 0) + (Number(w.minutes) || 0);
           } else {
             map[sid] = (map[sid] || 0) + 1;
           }
@@ -1917,7 +2044,7 @@
       return { entries, total };
     }
 
-    // محاسبه آمار تفکیکی بر اساس نام کتاب، درس یا زیربخش (برای تب گزارش)
+    // محاسبه آمار تفکیکی بر اساس نام کتاب، درس یا زیربخش (بر پایه فعالیت‌های یکپارچه)
     function computeTopicBreakdown(daysRange, spaceFilter = 'all') {
       const todayISO = CalendarEngine.toISO(new Date());
       const map = {};
@@ -1937,25 +2064,13 @@
 
         (log.wins || []).forEach(w => {
           if (spaceFilter !== 'all' && w.spaceId !== spaceFilter) return;
+          const sp = getSpace(w.spaceId);
           const topic = (w.topic || '').trim();
-          const sub = (w.subtag || '').trim();
+          const sub = displaySubtag(sp, w.subtag);
           if (!topic && !sub) return;
           const label = topic || sub;
           const key = `${w.spaceId}__${label.toLowerCase()}`;
-          addEntry(key, label, w.spaceId, topic ? sub : '', w.minutes || 0);
-        });
-
-        Object.entries(log.taskProgress || {}).forEach(([tid, p]) => {
-          if (!p.done && !(p.minutes > 0)) return;
-          const tk = state.tasks.find(x => x.id === tid);
-          if (!tk) return;
-          if (spaceFilter !== 'all' && tk.spaceId !== spaceFilter) return;
-          const topic = (tk.topic || '').trim();
-          const sub = (tk.subtag || '').trim();
-          if (!topic && !sub) return;
-          const label = topic || sub;
-          const key = `${tk.spaceId}__${label.toLowerCase()}`;
-          addEntry(key, label, tk.spaceId, topic ? sub : '', p.minutes || 0);
+          addEntry(key, label, w.spaceId, topic ? sub : '', Number(w.minutes) || 0);
         });
       }
 
@@ -2092,12 +2207,6 @@
       const log = ensureDayLog(curISO);
       const daySummary = computeDaySummary(curISO);
       const allTasks = getTasksForDate(curISO);
-      const filteredTasks = state.selectedSpaceFilter === 'all'
-        ? allTasks
-        : allTasks.filter(tk => tk.spaceId === state.selectedSpaceFilter);
-      const filteredWins = state.selectedSpaceFilter === 'all'
-        ? log.wins
-        : log.wins.filter(w => w.spaceId === state.selectedSpaceFilter);
 
       // اطمینان از معتبر بودن حوزه انتخاب‌شده برای فرم ثبت فعالیت
       if (!state.spaces.some(s => s.id === uiState.logSpaceId)) {
@@ -2108,6 +2217,9 @@
       const activeSubtags = activeLogSpace.subtags || [];
       const knownTopics = getKnownTopics(activeLogSpace.id);
 
+      // تشخیص خودکار روتین متصل به انتخاب فعلی کاربر در فرم ثبت فعالیت
+      const matchedRoutines = findMatchingRoutinesForInput(curISO, activeLogSpace.id, uiState.logSubtag);
+
       const sprintTitle = state.lang === 'fa' ? state.sprint.titleFa : (state.sprint.titleEn || state.sprint.titleFa);
 
       const demoBanner = state.demoDataBanner ? `
@@ -2117,7 +2229,7 @@
         </div>
       ` : '';
 
-      // ویجت شمارش معکوس انعطاف‌پذیر (تک‌نواره پیش‌فرض یا دونواره اختیاری)
+      // ویجت شمارش معکوس انعطاف‌پذیر
       const countdownCard = `
         <section class="rounded-3xl bg-white dark:bg-darkcard border border-warmborder dark:border-darkborder p-4 sm:p-5 shadow-soft">
           <div class="flex items-start justify-between gap-3">
@@ -2142,7 +2254,6 @@
             </button>
           </div>
 
-          <!-- نوار زمان سپری‌شده (همیشه نمایش داده می‌شود) -->
           <div class="mt-4 space-y-3">
             <div>
               <div class="flex items-center justify-between text-xs mb-1.5">
@@ -2155,7 +2266,6 @@
             </div>
 
             ${state.sprint.goalModeEnabled ? `
-              <!-- نوار دوم اختیاری: پیشرفت واقعی اهداف -->
               <div>
                 <div class="flex items-center justify-between text-xs mb-1.5">
                   <span class="text-emerald-700 dark:text-emerald-400 font-medium">${t('goalsProgress')}</span>
@@ -2173,15 +2283,15 @@
             `}
           </div>
 
-          <!-- خلاصه آمار سریع امروز -->
+          <!-- خلاصه آمار یکپارچه امروز -->
           <div class="grid grid-cols-3 gap-2 mt-4 pt-3.5 border-t border-warmborder dark:border-darkborder">
+            <div class="rounded-2xl bg-warmbg dark:bg-darkbg/70 p-2.5 text-center">
+              <div class="text-sm font-bold text-emerald-600 dark:text-emerald-400 truncate">${formatHoursMinutes(daySummary.totalMinutes)}</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${t('focusedTime')}</div>
+            </div>
             <div class="rounded-2xl bg-warmbg dark:bg-darkbg/70 p-2.5 text-center">
               <div class="text-base font-bold text-slate-900 dark:text-white">${fmtNum(log.wins.length)}</div>
               <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${t('totalWins')}</div>
-            </div>
-            <div class="rounded-2xl bg-warmbg dark:bg-darkbg/70 p-2.5 text-center">
-              <div class="text-base font-bold text-emerald-600 dark:text-emerald-400">${fmtNum(daySummary.totalMinutes)} <span class="text-[10px] font-medium">${t('minutesShort')}</span></div>
-              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${t('focusedTime')}</div>
             </div>
             <div class="rounded-2xl bg-warmbg dark:bg-darkbg/70 p-2.5 text-center">
               <div class="text-base font-bold text-slate-900 dark:text-white">${fmtNum(daySummary.doneTasks)}/${fmtNum(allTasks.length)}</div>
@@ -2206,50 +2316,41 @@
               ${state.lang === 'fa' ? '‹' : '›'}
             </button>
           </div>
-          <button onclick="TimerEngine.startFree('${uiState.logSpaceId}')" class="px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 text-xs font-semibold flex items-center gap-1.5 transition shrink-0">
+          <button onclick="TimerEngine.startFree('${activeLogSpace.id}', '${escapeHtml(uiState.logSubtag)}')" class="px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 text-xs font-semibold flex items-center gap-1.5 transition shrink-0">
             <span>⏱</span>
             <span>${t('freeTimerBtn')}</span>
           </button>
         </section>
       `;
 
-      // فیلتر سریع حوزه‌ها برای لیست فعالیت‌ها و روتین‌ها
-      const filterPills = `
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-          <button onclick="setSpaceFilter('all')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold transition border ${
-            state.selectedSpaceFilter === 'all'
-              ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-transparent'
-              : 'bg-white dark:bg-darkcard border-warmborder dark:border-darkborder text-slate-600 dark:text-slate-300 hover:border-emerald-400'
-          }">${t('allSpaces')}</button>
-          ${state.spaces.map(sp => {
-            const active = state.selectedSpaceFilter === sp.id;
-            return `
-              <button onclick="setSpaceFilter('${sp.id}')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition border ${
-                active
-                  ? 'text-white border-transparent shadow-xs'
-                  : 'bg-white dark:bg-darkcard border-warmborder dark:border-darkborder text-slate-600 dark:text-slate-300 hover:border-emerald-400'
-              }" style="${active ? `background:${sp.color}` : ''}">
-                <span>${sp.icon}</span>
-                <span>${escapeHtml(getSpaceLabel(sp))}</span>
-              </button>
-            `;
-          }).join('')}
-        </div>
-      `;
+      // بخش ۱: ثبت یکپارچه فعالیت امروز
+      const quickMins = [15, 30, 45, 60];
+      const matchedHintHtml = matchedRoutines.length > 0 ? (() => {
+        const mr = matchedRoutines[0];
+        const mp = computeRoutineProgress(mr, curISO);
+        const statusTxt = mp.targetMinutes > 0
+          ? `${fmtNum(mp.loggedMinutes)} / ${fmtNum(mp.targetMinutes)} ${t('minutesShort')} (${fmtNum(mp.pct)}%)`
+          : (mp.done ? '✓' : t('heatmapNotDone'));
+        return `
+          <div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/50 text-[11px] text-emerald-800 dark:text-emerald-200">
+            <span class="truncate">🎯 ${t('matchedRoutinePrefix')} <strong>${escapeHtml(mr.title)}</strong></span>
+            <span class="shrink-0 font-bold">${statusTxt}</span>
+          </div>
+        `;
+      })() : '';
 
-      // بخش اصلی و اولویت اول: ثبت آزادانه فعالیت‌های امروز (Activity Log)
-      const activityLogSection = `
-        <section class="rounded-3xl bg-white dark:bg-darkcard border border-warmborder dark:border-darkborder p-4 sm:p-5 shadow-soft space-y-3.5">
+      const activityLoggerCard = `
+        <section id="unifiedLoggerCard" class="rounded-3xl bg-white dark:bg-darkcard border border-warmborder dark:border-darkborder p-4 sm:p-5 shadow-soft space-y-3">
           <div>
             <h2 class="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
               <span>🌿</span>
               <span>${t('dailyWinsTitle')}</span>
             </h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${t('dailyWinsSub')}</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${t('dailyWinsSub')}</p>
           </div>
 
           <form onsubmit="handleAddWin(event)" class="space-y-2.5">
-            <!-- انتخاب سریع دسته‌بندی با یک لمس -->
+            <!-- انتخاب دسته‌بندی -->
             <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
               ${state.spaces.map(sp => {
                 const isSel = sp.id === activeLogSpace.id;
@@ -2266,12 +2367,12 @@
               }).join('')}
             </div>
 
-            <!-- زیربخش‌های پیشنهادی اختیاری (مثلاً مهارت‌های ۴گانه زبان یا نوع مطالعه/ورزش) -->
+            <!-- زیربخش اختیاری -->
             ${activeSubtags.length > 0 ? `
               <div class="flex flex-wrap items-center gap-1.5">
                 ${activeSubtags.map(st => {
                   const lbl = getSubtagLabel(st);
-                  const isSel = uiState.logSubtag === lbl;
+                  const isSel = normalizeSubtagKey(activeLogSpace, uiState.logSubtag) === normalizeSubtagKey(activeLogSpace, lbl);
                   return `
                     <button type="button" onclick="selectLogSubtag('${escapeHtml(lbl)}')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium transition border ${
                       isSel
@@ -2285,7 +2386,10 @@
               </div>
             ` : ''}
 
-            <!-- فیلد نام کتاب، درس یا منبع (اختیاری؛ برای ردیابی دقیق آمار مطالعه و زبان) -->
+            <!-- نمایش زنده اتصال خودکار به روتین مرتبط -->
+            ${matchedHintHtml}
+
+            <!-- فیلد نام کتاب یا منبع برای مطالعه و زبان -->
             ${activeLogSpace.supportsTopic ? `
               <div>
                 <input id="winTopicInput" list="knownTopicsList" type="text" placeholder="${getTopicPlaceholder(activeLogSpace)}"
@@ -2296,7 +2400,7 @@
               </div>
             ` : ''}
 
-            <!-- توضیح کوتاه + مدت زمان + دکمه ثبت -->
+            <!-- توضیح کوتاه + زمان + دکمه ثبت -->
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
               <input id="winTextInput" type="text" placeholder="${t('winPlaceholder')}"
                 class="flex-1 px-3.5 py-2.5 rounded-2xl bg-warmbg dark:bg-darkbg border border-warmborder dark:border-darkborder text-xs sm:text-sm focus:outline-none focus:border-emerald-500 transition" />
@@ -2308,12 +2412,66 @@
                 </button>
               </div>
             </div>
-          </form>
 
-          ${filteredWins.length > 0 ? `
-            <div class="space-y-2 pt-1">
-              ${filteredWins.map(w => {
+            <!-- کلیدهای سریع انتخاب دقیقه برای ثبت راحت‌تر در موبایل -->
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] text-slate-400">${state.lang === 'fa' ? 'زمان سریع:' : 'Quick:'}</span>
+              ${quickMins.map(m => `
+                <button type="button" onclick="setQuickMinutes(${m})" class="px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-warmbg dark:bg-darkbg border border-warmborder dark:border-darkborder text-slate-500 dark:text-slate-400 hover:border-emerald-400 hover:text-emerald-700 transition">
+                  +${fmtNum(m)} ${state.lang === 'fa' ? 'د' : 'm'}
+                </button>
+              `).join('')}
+            </div>
+          </form>
+        </section>
+      `;
+
+      // بخش ۲: روتین‌های امروز (متصل و همگام با فعالیت‌های ثبت‌شده)
+      const routinesSection = allTasks.length === 0 ? `
+        <section>
+          <button onclick="openTaskModal()" class="w-full py-3 px-4 rounded-2xl bg-white dark:bg-darkcard border border-dashed border-slate-300 dark:border-slate-700 hover:border-emerald-400 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-emerald-700 transition flex items-center justify-center gap-1.5">
+            <span>+</span>
+            <span>${t('addRoutineCompactBtn')}</span>
+          </button>
+        </section>
+      ` : `
+        <section class="space-y-2.5">
+          <div class="flex items-center justify-between px-1">
+            <div class="flex items-center gap-2">
+              <h2 class="text-sm font-bold text-slate-800 dark:text-slate-100">${t('todayTasks')}</h2>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300">${fmtNum(daySummary.doneTasks)}/${fmtNum(allTasks.length)}</span>
+            </div>
+            <button onclick="openTaskModal()" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">+ ${t('addTask')}</button>
+          </div>
+
+          <div class="space-y-2">
+            ${allTasks.map(task => renderRoutineCard(task, curISO)).join('')}
+          </div>
+        </section>
+      `;
+
+      // بخش ۳: فهرست یکپارچه تمام فعالیت‌های انجام‌شده امروز (ثبت آزاد + تایمر + روتین)
+      const timelineSection = `
+        <section class="rounded-3xl bg-white dark:bg-darkcard border border-warmborder dark:border-darkborder p-4 sm:p-5 shadow-soft space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+              <span>📋</span>
+              <span>${t('todayTimelineTitle')}</span>
+            </h2>
+            ${daySummary.totalMinutes > 0 ? `
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300">
+                ${formatHoursMinutes(daySummary.totalMinutes)}
+              </span>
+            ` : ''}
+          </div>
+
+          ${log.wins.length === 0 ? `
+            <div class="py-4 text-center text-xs text-slate-400">${t('todayTimelineEmpty')}</div>
+          ` : `
+            <div class="space-y-2">
+              ${log.wins.map(w => {
                 const sp = getSpace(w.spaceId);
+                const subDisp = displaySubtag(sp, w.subtag);
                 return `
                   <div class="flex items-center justify-between gap-2 rounded-2xl bg-warmbg dark:bg-darkbg/70 px-3 py-2.5">
                     <div class="flex items-center gap-2.5 min-w-0">
@@ -2321,12 +2479,12 @@
                       <div class="min-w-0">
                         <div class="flex flex-wrap items-center gap-1.5">
                           ${w.topic ? `<span class="text-xs font-bold text-slate-900 dark:text-white">${escapeHtml(w.topic)}</span>` : ''}
-                          ${w.subtag ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold" style="background:${sp.color}18;color:${sp.color}">${escapeHtml(w.subtag)}</span>` : ''}
+                          ${subDisp ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold" style="background:${sp.color}18;color:${sp.color}">${escapeHtml(subDisp)}</span>` : ''}
                         </div>
-                        ${w.text && w.text !== w.subtag && w.text !== w.topic ? `<div class="text-xs text-slate-700 dark:text-slate-200 break-words mt-0.5">${escapeHtml(w.text)}</div>` : ''}
+                        ${w.text && w.text !== subDisp && w.text !== w.topic ? `<div class="text-xs font-medium text-slate-700 dark:text-slate-200 break-words mt-0.5">${escapeHtml(w.text)}</div>` : ''}
                         <div class="text-[10px] text-slate-400 flex items-center gap-1.5 mt-0.5">
                           <span>${escapeHtml(getSpaceLabel(sp))}</span>
-                          ${w.minutes ? `<span>• ${fmtNum(w.minutes)} ${t('minutesShort')}</span>` : ''}
+                          ${w.minutes > 0 ? `<span class="font-semibold text-emerald-700 dark:text-emerald-400">• ${fmtNum(w.minutes)} ${t('minutesShort')}</span>` : ''}
                           ${w.time ? `<span>• ${fmtNum(w.time)}</span>` : ''}
                         </div>
                       </div>
@@ -2336,9 +2494,8 @@
                 `;
               }).join('')}
             </div>
-          ` : ''}
+          `}
 
-          <!-- دکمه روز استراحت مجاز (انگیزه بدون استرس) -->
           <div class="pt-2 border-t border-warmborder dark:border-darkborder">
             <button onclick="toggleRestDay()" class="w-full py-2 px-3 rounded-2xl text-xs font-semibold transition flex items-center justify-center gap-2 ${
               log.restDay
@@ -2352,108 +2509,81 @@
         </section>
       `;
 
-      // بخش دوم (اختیاری): روتین‌ها و کارهای از پیش برنامه‌ریزی‌شده
-      const tasksSection = `
-        <section class="space-y-2.5">
-          <div class="flex items-center justify-between px-1">
-            <div class="flex items-center gap-2">
-              <h2 class="text-sm font-bold text-slate-800 dark:text-slate-100">${t('todayTasks')}</h2>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">${t('optionalBadge')}</span>
-            </div>
-            <button onclick="openTaskModal()" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">+ ${t('addTask')}</button>
-          </div>
-
-          ${filteredTasks.length === 0 ? `
-            <div class="rounded-3xl bg-white dark:bg-darkcard border border-dashed border-slate-300 dark:border-slate-700 p-5 text-center text-xs text-slate-500 dark:text-slate-400">
-              ${t('noTasksYet')}
-            </div>
-          ` : filteredTasks.map(task => renderTaskCard(task, log)).join('')}
-        </section>
-      `;
-
-      return `${demoBanner}${countdownCard}${dateBar}${filterPills}${activityLogSection}${tasksSection}`;
+      return `${demoBanner}${countdownCard}${dateBar}${activityLoggerCard}${routinesSection}${timelineSection}`;
     }
 
-    function renderTaskCard(task, log) {
+    function renderRoutineCard(task, iso) {
       const sp = getSpace(task.spaceId);
-      const prog = log.taskProgress[task.id] || { done: false, value: 0, minutes: 0 };
+      const prog = computeRoutineProgress(task, iso);
+      const subDisp = displaySubtag(sp, task.subtag);
       const isTimerRunning = TimerEngine.active && TimerEngine.taskId === task.id && TimerEngine.running;
 
-      let controlHtml = '';
-      let progressBarHtml = '';
-
-      if (task.type === 'check') {
-        controlHtml = `
-          <button onclick="toggleCheckTask('${task.id}')" class="w-7 h-7 rounded-xl border-2 flex items-center justify-center transition shrink-0 ${
-            prog.done
-              ? 'bg-emerald-500 border-emerald-500 text-white'
-              : 'border-slate-300 dark:border-slate-600 hover:border-emerald-500'
-          }">
-            ${prog.done ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>' : ''}
-          </button>
-        `;
-      } else if (task.type === 'numeric') {
-        const pct = Math.min(100, Math.round(((prog.value || 0) / Math.max(1, task.target)) * 100));
-        controlHtml = `
-          <div class="flex items-center gap-1 shrink-0">
-            <button onclick="stepNumericTask('${task.id}', -1)" class="w-7 h-7 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-bold flex items-center justify-center">−</button>
-            <span class="min-w-[3.2rem] text-center text-xs font-bold ${prog.done ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-700 dark:text-slate-200'}">
-              ${fmtNum(prog.value || 0)}/${fmtNum(task.target)}
-            </span>
-            <button onclick="stepNumericTask('${task.id}', 1)" class="w-7 h-7 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 text-sm font-bold flex items-center justify-center">+</button>
-          </div>
-        `;
-        progressBarHtml = `
-          <div class="mt-2.5 flex items-center gap-2">
-            <div class="flex-1 h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-              <div class="h-full rounded-full transition-all duration-300" style="width:${pct}%;background:${prog.done ? '#71954B' : sp.color}"></div>
-            </div>
-            <span class="text-[10px] text-slate-400">${escapeHtml(task.unit || '')}</span>
-          </div>
-        `;
-      } else if (task.type === 'timer') {
-        const pct = Math.min(100, Math.round(((prog.minutes || 0) / Math.max(1, task.target)) * 100));
-        controlHtml = `
-          <button onclick="TimerEngine.startForTask('${task.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 shrink-0 transition ${
-            isTimerRunning
-              ? 'bg-emerald-600 text-white timer-pulse'
-              : prog.done
-                ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300'
-                : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-emerald-50 hover:text-emerald-700'
-          }">
-            <span>${isTimerRunning ? '⏸' : '▶'}</span>
-            <span>${fmtNum(prog.minutes || 0)}/${fmtNum(task.target)} ${t('minutesShort')}</span>
-          </button>
-        `;
-        progressBarHtml = `
-          <div class="mt-2.5 h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-            <div class="h-full rounded-full transition-all duration-300" style="width:${pct}%;background:${prog.done ? '#71954B' : sp.color}"></div>
-          </div>
-        `;
-      }
-
       return `
-        <div class="rounded-2xl bg-white dark:bg-darkcard border border-warmborder dark:border-darkborder p-3.5 shadow-soft transition ${prog.done ? 'opacity-85' : ''}">
+        <div class="rounded-2xl bg-white dark:bg-darkcard border ${prog.done ? 'border-emerald-300 dark:border-emerald-700' : 'border-warmborder dark:border-darkborder'} p-3.5 shadow-soft transition space-y-2.5">
           <div class="flex items-center justify-between gap-2.5">
             <div class="flex items-center gap-2.5 min-w-0 flex-1">
-              ${task.type === 'check' ? controlHtml : `<span class="w-8 h-8 rounded-xl flex items-center justify-center text-sm shrink-0" style="background:${sp.color}20">${sp.icon}</span>`}
+              <!-- دکمه تیک یکپارچه: با زدن آن باقی‌مانده روتین در فعالیت‌های امروز ثبت و تیک زده می‌شود -->
+              <button onclick="toggleRoutineCheck('${task.id}')" class="w-7 h-7 rounded-xl border-2 flex items-center justify-center transition shrink-0 ${
+                prog.done
+                  ? 'bg-emerald-500 border-emerald-500 text-white'
+                  : prog.pct > 0
+                    ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold'
+                    : 'border-slate-300 dark:border-slate-600 hover:border-emerald-500'
+              }" title="${t('markDone')}">
+                ${prog.done
+                  ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>'
+                  : (prog.pct > 0 ? `${fmtNum(prog.pct)}%` : '')
+                }
+              </button>
+
               <div class="min-w-0 flex-1 cursor-pointer" onclick="openTaskModal('${task.id}')">
-                <div class="text-sm font-semibold truncate ${prog.done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-slate-100'}">
+                <div class="text-sm font-semibold truncate ${prog.done ? 'text-emerald-800 dark:text-emerald-200' : 'text-slate-800 dark:text-slate-100'}">
                   ${escapeHtml(task.title)}
                 </div>
                 <div class="flex flex-wrap items-center gap-1.5 mt-1 text-[11px] text-slate-500 dark:text-slate-400">
                   <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-medium" style="background:${sp.color}18;color:${sp.color}">
-                    ${task.type === 'check' ? sp.icon + ' ' : ''}${escapeHtml(getSpaceLabel(sp))}
+                    ${sp.icon} ${escapeHtml(getSpaceLabel(sp))}
                   </span>
-                  ${task.subtag ? `<span class="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px]">${escapeHtml(task.subtag)}</span>` : ''}
-                  ${task.topic ? `<span class="text-[10px] font-medium text-slate-600 dark:text-slate-300">• ${escapeHtml(task.topic)}</span>` : ''}
+                  ${subDisp ? `<span class="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px]">${escapeHtml(subDisp)}</span>` : ''}
                   ${task.reminderTime ? `<span class="inline-flex items-center gap-0.5 text-amber-600 dark:text-amber-400">🔔 ${fmtNum(task.reminderTime)}</span>` : ''}
                 </div>
               </div>
             </div>
-            ${task.type !== 'check' ? controlHtml : ''}
+
+            <!-- دکمه‌های سریع ثبت پارت (+) و تایمر (▶) متصل به همین روتین -->
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="quickLogForRoutine('${task.id}')" class="px-2.5 py-1.5 rounded-xl bg-warmbg dark:bg-darkbg border border-warmborder dark:border-darkborder hover:border-emerald-400 text-[11px] font-semibold text-slate-700 dark:text-slate-200 transition" title="${t('quickPartBtn')}">
+                + ${t('quickPartBtn')}
+              </button>
+              <button onclick="TimerEngine.startForTask('${task.id}')" class="w-8 h-8 rounded-xl flex items-center justify-center text-xs transition ${
+                isTimerRunning
+                  ? 'bg-emerald-600 text-white timer-pulse'
+                  : 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100'
+              }" title="${t('freeTimerBtn')}">
+                ${isTimerRunning ? '⏸' : '▶'}
+              </button>
+            </div>
           </div>
-          ${progressBarHtml}
+
+          ${prog.targetMinutes > 0 ? `
+            <!-- نوار پیشرفت زنده بر اساس مجموع فعالیت‌های ثبت‌شده مرتبط -->
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="font-semibold ${prog.done ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-600 dark:text-slate-300'}">
+                  ${fmtNum(prog.loggedMinutes)} / ${fmtNum(prog.targetMinutes)} ${t('minutesShort')}
+                  ${prog.done ? ' ✓' : ` (${fmtNum(prog.pct)}%)`}
+                </span>
+                ${prog.extraMinutes > 0 ? `
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-200">
+                    +${fmtNum(prog.extraMinutes)} ${t('minutesShort')} ${t('extraMinutesLabel')} ✨
+                  </span>
+                ` : ''}
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-300" style="width:${prog.pct}%;background:${prog.done ? '#71954B' : sp.color}"></div>
+              </div>
+            </div>
+          ` : ''}
         </div>
       `;
     }
@@ -3084,11 +3214,11 @@
         <section class="rounded-3xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white p-5 shadow-soft space-y-4">
           <div class="flex items-center justify-between">
             <h2 class="text-sm font-bold flex items-center gap-1.5"><span>🌟</span> ${t('weeklyReviewTitle')}</h2>
-            <button onclick="copyWeeklyReview(${activeDays}, ${totalMins}, ${totalDone}, ${totalWins})" class="px-3 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-[11px] font-semibold transition">${t('copyReviewBtn')}</button>
+            <button onclick="copyWeeklyReview(${activeDays}, ${totalMins}, ${totalWins})" class="px-3 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-[11px] font-semibold transition">${t('copyReviewBtn')}</button>
           </div>
           <div class="grid grid-cols-3 gap-2.5 text-center">
             <div class="rounded-2xl bg-white/10 p-3">
-              <div class="text-xl font-bold">${fmtNum(activeDays)}/۷</div>
+              <div class="text-xl font-bold">${fmtNum(activeDays)}/${fmtNum(7)}</div>
               <div class="text-[11px] text-emerald-100 mt-0.5">${t('activeDays')}</div>
             </div>
             <div class="rounded-2xl bg-white/10 p-3">
@@ -3096,7 +3226,7 @@
               <div class="text-[11px] text-emerald-100 mt-0.5">${t('focusedTime')} (${t('minutesShort')})</div>
             </div>
             <div class="rounded-2xl bg-white/10 p-3">
-              <div class="text-xl font-bold">${fmtNum(totalDone + totalWins)}</div>
+              <div class="text-xl font-bold">${fmtNum(totalWins)}</div>
               <div class="text-[11px] text-emerald-100 mt-0.5">${t('totalWins')}</div>
             </div>
           </div>
@@ -3126,7 +3256,10 @@
 
     window.openTaskModal = function(taskId = null) {
       const task = taskId ? state.tasks.find(x => x.id === taskId) : null;
-      const type = task ? task.type : 'check';
+      const selectedSpaceId = task ? task.spaceId : (uiState.logSpaceId || state.spaces[0]?.id);
+      const selectedSpace = getSpace(selectedSpaceId);
+      const targetMinVal = task && task.targetMinutes > 0 ? task.targetMinutes : '';
+
       openModal(`
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-base font-bold">${task ? t('modalEditTask') : t('modalNewTask')}</h3>
@@ -3135,53 +3268,43 @@
         <form onsubmit="handleSaveTask(event, '${task ? task.id : ''}')" class="space-y-3.5">
           <div>
             <label class="block text-xs font-medium text-slate-500 mb-1">${t('taskTitleLabel')}</label>
-            <input id="mTaskTitle" type="text" value="${task ? escapeHtml(task.title) : ''}" required class="w-full px-3.5 py-2.5 rounded-xl bg-warmbg dark:bg-darkbg border border-warmborder dark:border-darkborder text-sm focus:outline-none focus:border-emerald-500" />
+            <input id="mTaskTitle" type="text" value="${task ? escapeHtml(task.title) : ''}" placeholder="${t('taskTitlePlaceholder')}" required class="w-full px-3.5 py-2.5 rounded-xl bg-warmbg dark:bg-darkbg border border-warmborder dark:border-darkborder text-sm focus:outline-none focus:border-emerald-500" />
           </div>
+
           <div class="grid grid-cols-2 gap-2.5">
             <div>
               <label class="block text-xs font-medium text-slate-500 mb-1">${t('taskSpaceLabel')}</label>
-              <select id="mTaskSpace" class="w-full px-3 py-2.5 rounded-xl bg-warmbg dark:bg-darkbg border border-warmborder dark:border-darkborder text-xs">
-                ${state.spaces.map(sp => `<option value="${sp.id}" ${task && task.spaceId === sp.id ? 'selected' : ''}>${sp.icon} ${escapeHtml(getSpaceLabel(sp))}</option>`).join('')}
+              <select id="mTaskSpace" onchange="updateTaskModalSubtags()" class="w-full px-3 py-2.5 rounded-xl bg-warmbg dark:bg-darkbg border border-warmborder dark:border-darkborder text-xs">
+                ${state.spaces.map(sp => `<option value="${sp.id}" ${selectedSpaceId === sp.id ? 'selected' : ''}>${sp.icon} ${escapeHtml(getSpaceLabel(sp))}</option>`).join('')}
               </select>
             </div>
             <div>
-              <label class="block text-xs font-medium text-slate-500 mb-1">${t('taskTypeLabel')}</label>
-              <select id="mTaskType" onchange="toggleTaskTargetFields()" class="w-full px-3 py-2.5 rounded-xl bg-warmbg dark:bg-darkbg border border-warmborder dark:border-darkborder text-xs">
-                <option value="check" ${type === 'check' ? 'selected' : ''}>${t('typeCheck')}</option>
-                <option value="numeric" ${type === 'numeric' ? 'selected' : ''}>${t('typeNumeric')}</option>
-                <option value="timer" ${type === 'timer' ? 'selected' : ''}>${t('typeTimer')}</option>
+              <label class="block text-xs font-medium text-slate-500 mb-1">${t('routineSubtagLabel')}</label>
+              <select id="mTaskSubtag" class="w-full px-3 py-2.5 rounded-xl bg-warmbg dark:bg-darkbg border border-warmborder dark:border-darkborder text-xs">
+                ${buildSubtagOptionsHtml(selectedSpace, task ? task.subtag : '')}
               </select>
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-xs font-medium text-slate-500 mb-1">${state.lang === 'fa' ? 'زیربخش (اختیاری)' : 'Sub-category (opt)'}</label>
-              <input id="mTaskSubtag" type="text" value="${task ? escapeHtml(task.subtag || '') : ''}" placeholder="${state.lang === 'fa' ? 'مثلاً Listening یا تخصصی' : 'e.g. Listening'}" class="w-full px-3 py-2 rounded-xl bg-warmbg dark:bg-darkbg border border-warmborder dark:border-darkborder text-xs" />
+          <!-- مدت زمان هدف (ساده، شفاف و اختیاری) -->
+          <div class="space-y-1.5">
+            <label class="block text-xs font-medium text-slate-500">${t('routineTargetMinLabel')}</label>
+            <input id="mTaskTargetMin" type="number" min="0" max="600" value="${targetMinVal}" placeholder="${t('routineTargetMinPlaceholder')}" class="w-full px-3.5 py-2.5 rounded-xl bg-warmbg dark:bg-darkbg border border-warmborder dark:border-darkborder text-xs focus:outline-none focus:border-emerald-500" />
+            <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+              <button type="button" onclick="setModalRoutineMin('')" class="px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-warmbg dark:bg-darkbg border border-warmborder dark:border-darkborder text-slate-500 hover:border-emerald-400">${t('routineNoTime')}</button>
+              ${[30, 45, 60, 90].map(m => `
+                <button type="button" onclick="setModalRoutineMin(${m})" class="px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-warmbg dark:bg-darkbg border border-warmborder dark:border-darkborder text-slate-500 hover:border-emerald-400">${fmtNum(m)} ${t('minutesShort')}</button>
+              `).join('')}
             </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-500 mb-1">${state.lang === 'fa' ? 'کتاب / درس (اختیاری)' : 'Book / Course (opt)'}</label>
-              <input id="mTaskTopic" type="text" value="${task ? escapeHtml(task.topic || '') : ''}" placeholder="${state.lang === 'fa' ? 'برای آمار تفکیکی' : 'For stats breakdown'}" class="w-full px-3 py-2 rounded-xl bg-warmbg dark:bg-darkbg border border-warmborder dark:border-darkborder text-xs" />
-            </div>
-          </div>
-
-          <div id="mTargetRow" class="grid grid-cols-2 gap-2.5 ${type === 'check' ? 'hidden' : ''}">
-            <div>
-              <label class="block text-xs font-medium text-slate-500 mb-1">${t('targetLabel')}</label>
-              <input id="mTaskTarget" type="number" min="1" value="${task ? (task.target || 1) : (type === 'timer' ? 30 : 8)}" class="w-full px-3 py-2 rounded-xl bg-warmbg dark:bg-darkbg border border-warmborder dark:border-darkborder text-xs" />
-            </div>
-            <div id="mUnitCol" class="${type === 'timer' ? 'hidden' : ''}">
-              <label class="block text-xs font-medium text-slate-500 mb-1">${t('unitLabel')}</label>
-              <input id="mTaskUnit" type="text" value="${task ? escapeHtml(task.unit || '') : ''}" placeholder="${state.lang === 'fa' ? 'صفحه، لیوان...' : 'pages, glasses...'}" class="w-full px-3 py-2 rounded-xl bg-warmbg dark:bg-darkbg border border-warmborder dark:border-darkborder text-xs" />
-            </div>
+            <p class="text-[11px] text-slate-400 leading-relaxed">${t('routineTargetMinHint')}</p>
           </div>
 
           <div class="grid grid-cols-2 gap-2.5">
             <div>
               <label class="block text-xs font-medium text-slate-500 mb-1">${t('repeatLabel')}</label>
               <select id="mTaskRepeat" class="w-full px-3 py-2.5 rounded-xl bg-warmbg dark:bg-darkbg border border-warmborder dark:border-darkborder text-xs">
-                <option value="once" ${!task || task.repeat === 'once' ? 'selected' : ''}>${t('repOnce')}</option>
-                <option value="daily" ${task && task.repeat === 'daily' ? 'selected' : ''}>${t('repDaily')}</option>
+                <option value="daily" ${!task || task.repeat === 'daily' ? 'selected' : ''}>${t('repDaily')}</option>
+                <option value="once" ${task && task.repeat === 'once' ? 'selected' : ''}>${t('repOnce')}</option>
                 <option value="even" ${task && task.repeat === 'even' ? 'selected' : ''}>${t('repEven')}</option>
                 <option value="odd" ${task && task.repeat === 'odd' ? 'selected' : ''}>${t('repOdd')}</option>
               </select>
@@ -3199,6 +3322,30 @@
           </div>
         </form>
       `);
+    };
+
+    function buildSubtagOptionsHtml(space, currentSubtag = '') {
+      const subs = (space && space.subtags) || [];
+      const curKey = normalizeSubtagKey(space, currentSubtag);
+      let html = `<option value="">${t('routineAllSubtags')}</option>`;
+      subs.forEach(st => {
+        const lbl = getSubtagLabel(st);
+        const key = normalizeSubtagKey(space, lbl);
+        html += `<option value="${escapeHtml(lbl)}" ${curKey && curKey === key ? 'selected' : ''}>${escapeHtml(lbl)}</option>`;
+      });
+      return html;
+    }
+
+    window.updateTaskModalSubtags = function() {
+      const spId = document.getElementById('mTaskSpace')?.value;
+      const subSel = document.getElementById('mTaskSubtag');
+      if (!subSel) return;
+      subSel.innerHTML = buildSubtagOptionsHtml(getSpace(spId), '');
+    };
+
+    window.setModalRoutineMin = function(val) {
+      const el = document.getElementById('mTaskTargetMin');
+      if (el) el.value = val;
     };
 
     window.toggleTaskTargetFields = function() {
@@ -3467,7 +3614,10 @@
       const typedText = document.getElementById('winTextInput')?.value || '';
       const typedMin = document.getElementById('winMinInput')?.value || '';
       const typedTopic = document.getElementById('winTopicInput')?.value || '';
-      uiState.logSubtag = uiState.logSubtag === label ? '' : label;
+      const sp = getSpace(uiState.logSpaceId);
+      const curKey = normalizeSubtagKey(sp, uiState.logSubtag);
+      const nextKey = normalizeSubtagKey(sp, label);
+      uiState.logSubtag = curKey && curKey === nextKey ? '' : label;
       render();
       const txtEl = document.getElementById('winTextInput');
       const minEl = document.getElementById('winMinInput');
@@ -3517,37 +3667,77 @@
       render();
     };
 
-    window.toggleCheckTask = function(taskId) {
-      const log = ensureDayLog(state.selectedDate);
-      const cur = log.taskProgress[taskId] || { done: false, value: 0, minutes: 0 };
-      cur.done = !cur.done;
-      cur.value = cur.done ? 1 : 0;
-      log.taskProgress[taskId] = cur;
-      saveState();
-      render();
+    window.setQuickMinutes = function(mins) {
+      const el = document.getElementById('winMinInput');
+      if (!el) return;
+      const current = Number(el.value) || 0;
+      el.value = current + mins;
+      el.focus();
     };
 
-    window.stepNumericTask = function(taskId, delta) {
+    // انتخاب سریع دسته و زیربخش روتین در فرم ثبت فعالیت بالای صفحه برای ثبت یک پارت (مثلاً ۳۰ دقیقه)
+    window.quickLogForRoutine = function(taskId) {
       const task = state.tasks.find(x => x.id === taskId);
       if (!task) return;
-      const log = ensureDayLog(state.selectedDate);
-      const cur = log.taskProgress[taskId] || { done: false, value: 0, minutes: 0 };
-      cur.value = Math.max(0, (cur.value || 0) + delta);
-      cur.done = cur.value >= (task.target || 1);
-      log.taskProgress[taskId] = cur;
-      saveState();
+      const sp = getSpace(task.spaceId);
+      uiState.logSpaceId = task.spaceId;
+      uiState.logSubtag = displaySubtag(sp, task.subtag);
       render();
+      const card = document.getElementById('unifiedLoggerCard');
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const minInput = document.getElementById('winMinInput');
+      if (minInput) minInput.focus();
+    };
+
+    // تیک زدن یکپارچه روتین: اگر کامل نشده، باقی‌مانده آن را در فعالیت‌های امروز ثبت می‌کند
+    window.toggleRoutineCheck = function(taskId) {
+      const task = state.tasks.find(x => x.id === taskId);
+      if (!task) return;
+      const curISO = state.selectedDate;
+      const prog = computeRoutineProgress(task, curISO);
+      const log = ensureDayLog(curISO);
+
+      if (!prog.done) {
+        const now = new Date();
+        const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        const addMins = prog.targetMinutes > 0 ? prog.remainingMinutes : 0;
+        log.wins.unshift({
+          id: uid('w'),
+          text: task.title,
+          spaceId: task.spaceId,
+          subtag: task.subtag || '',
+          topic: '',
+          time: hhmm,
+          minutes: addMins,
+          routineId: task.id,
+          fromQuickCheck: true
+        });
+        saveState();
+        render();
+        if (addMins > 0) {
+          showToast(`${fmtNum(addMins)} ${t('routineAutoDoneToast')}`);
+        } else {
+          showToast(t('savedToast'));
+        }
+      } else {
+        // اگر با تیک سریع ثبت شده بود، همان مورد تیک سریع را برمی‌دارد؛ وگرنه کاربر از فهرست فعالیت‌ها مدیریت می‌کند
+        const quickIdx = log.wins.findIndex(w => w.routineId === task.id && w.fromQuickCheck);
+        if (quickIdx !== -1) {
+          log.wins.splice(quickIdx, 1);
+          saveState();
+          render();
+        } else {
+          showToast(state.lang === 'fa' ? 'این روتین با فعالیت‌های ثبت‌شده کامل شده؛ برای تغییر از فهرست پایین ویرایش کنید.' : 'Completed via logged activities below.');
+        }
+      }
     };
 
     window.handleSaveTask = function(e, editId) {
       e.preventDefault();
       const title = document.getElementById('mTaskTitle').value.trim();
       const spaceId = document.getElementById('mTaskSpace').value;
-      const type = document.getElementById('mTaskType').value;
       const subtag = (document.getElementById('mTaskSubtag')?.value || '').trim();
-      const topic = (document.getElementById('mTaskTopic')?.value || '').trim();
-      const target = type === 'check' ? 1 : Math.max(1, Number(document.getElementById('mTaskTarget').value) || 1);
-      const unit = type === 'timer' ? (state.lang === 'fa' ? 'دقیقه' : 'min') : (document.getElementById('mTaskUnit').value.trim());
+      const targetMinutes = Math.max(0, Number(document.getElementById('mTaskTargetMin')?.value) || 0);
       const repeat = document.getElementById('mTaskRepeat').value;
       const reminderTime = document.getElementById('mTaskReminder').value;
 
@@ -3555,11 +3745,11 @@
 
       if (editId) {
         const tk = state.tasks.find(x => x.id === editId);
-        if (tk) Object.assign(tk, { title, spaceId, type, subtag, topic, target, unit, repeat, reminderTime });
+        if (tk) Object.assign(tk, { title, spaceId, subtag, targetMinutes, repeat, reminderTime });
       } else {
         state.tasks.push({
           id: uid('t'),
-          title, spaceId, type, subtag, topic, target, unit, repeat,
+          title, spaceId, subtag, targetMinutes, repeat,
           date: state.selectedDate,
           reminderTime,
           archived: false,
@@ -3831,7 +4021,7 @@
         try {
           const parsed = JSON.parse(reader.result);
           if (!parsed.spaces || !parsed.tasks) throw new Error('Invalid');
-          state = parsed;
+          state = migrateToUnifiedV2(parsed);
           saveState();
           closeModal();
           render();
@@ -3859,10 +4049,10 @@
       showToast(t('savedToast'));
     };
 
-    window.copyWeeklyReview = function(activeDays, totalMins, totalDone, totalWins) {
+    window.copyWeeklyReview = function(activeDays, totalMins, totalWins) {
       const txt = state.lang === 'fa'
-        ? `گزارش هفته اخیر من در Pistachio:\n• روزهای فعال: ${toFaDigits(activeDays)} از ۷\n• زمان تمرکز: ${toFaDigits(totalMins)} دقیقه\n• کارها و دستاوردها: ${toFaDigits(totalDone + totalWins)}`
-        : `My Weekly Review on Pistachio:\n• Active days: ${activeDays}/7\n• Focus time: ${totalMins} min\n• Completed & wins: ${totalDone + totalWins}`;
+        ? `گزارش هفته اخیر من در Pistachio:\n• روزهای فعال: ${toFaDigits(activeDays)} از ۷\n• زمان ثبت‌شده: ${toFaDigits(totalMins)} دقیقه\n• فعالیت‌های ثبت‌شده: ${toFaDigits(totalWins)}`
+        : `My Weekly Review on Pistachio:\n• Active days: ${activeDays}/7\n• Logged time: ${totalMins} min\n• Activities logged: ${totalWins}`;
 
       const ta = document.createElement('textarea');
       ta.value = txt;
